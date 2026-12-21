@@ -133,7 +133,12 @@ const analysis = new Analysis({
   done({ samples, timings }) {
     loading = undefined;
     setLength(samples);
-    console.info('sonogram timings', JSON.stringify(timings));
+    const perMinute = (ms: number) => (ms / timings.minutes).toFixed(1);
+    console.info(
+      `sonogram timings (${timings.build}), per minute of audio: ` +
+        `decode ${perMinute(timings.decodeMs)} ms, STFT ${perMinute(timings.stftMs)} ms`,
+      JSON.stringify(timings),
+    );
   },
   error({ message: reason }) {
     loading = undefined;
