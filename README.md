@@ -85,6 +85,8 @@ Milliseconds per minute of audio, on an Apple M5 Pro with a 60-minute, 192 kbps,
 | Chrome 159 | scalar | 47.2 | 42.5 | 5.7 s |
 | Safari 26.6 | SIMD | 34.3 | 28.8 | 4.2 s |
 | Safari 26.6 | scalar | 59.1 | 41.9 | 6.4 s |
+| Firefox 162 | SIMD | 36.4 | 31.7 | 4.4 s |
+| Firefox 162 | scalar | 54.5 | 42.0 | 6.1 s |
 
 STFT time includes quantizing and building the coarser levels. The first block of columns is ready after about 0.1 s.
 
@@ -104,7 +106,7 @@ The app needs WebGL2, module workers and WebAssembly. It uses WebAssembly SIMD w
 | --- | --- |
 | Chrome 159 | Tested on macOS |
 | Safari 26.6 | Tested on macOS |
-| Firefox | Expected to work, not tested yet |
+| Firefox 162 | Tested on macOS |
 
 ## Credits
 

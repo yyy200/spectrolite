@@ -85,15 +85,24 @@ function updateCursor(): void {
   cursor.style.transform = `translateX(${x * plot.clientWidth}px)`;
 }
 
+/**
+ * Sets text only if it changed. Safari drops a click when the text under the pointer is replaced
+ * between press and release, which would happen on every frame during playback.
+ */
+function setText(element: HTMLElement, text: string): void {
+  if (element.textContent !== text) element.textContent = text;
+}
+
 function updateTime(): void {
-  byId('time').textContent = track
+  const text = track
     ? `${formatTime(player.time)} of ${formatTime(view.total / track.columnsPerSecond)}` +
       (loading === undefined ? '' : `, reading ${loading}%`)
     : '';
+  setText(byId('time'), text);
 }
 
 function updatePlayback(): void {
-  playButton.textContent = player.playing ? 'Pause' : 'Play';
+  setText(playButton, player.playing ? 'Pause' : 'Play');
   updateTime();
   const wasVisible = !cursor.hidden;
   updateCursor();
