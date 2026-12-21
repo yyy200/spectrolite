@@ -1,6 +1,6 @@
 # sonogram
 
-An in-browser spectrogram viewer for local MP3 files. Drop in an MP3 to see its full length, then zoom, pan and play it. Decoding and the STFT run in WebAssembly in a Web Worker, and drawing is WebGL2. Files never leave your machine.
+An in-browser spectrogram viewer for local MP3 files. Drop in an MP3 to see its full length, then zoom, pan and play it at [yelmays.me/sonogram](https://yelmays.me/sonogram/). Decoding and the STFT run in WebAssembly in a Web Worker, and drawing is WebGL2. Files never leave your machine.
 
 <!-- TODO: demo GIF, for example ![Demo](docs/demo.gif) -->
 _Demo GIF goes here._
@@ -67,7 +67,7 @@ npm test             # Rust tests
 npm run build        # wasm and static site into web/dist
 ```
 
-`web/dist` is a static site that must be served under `/sonogram/`. `npm run preview -w web` does that locally.
+`web/dist` is a static site that must be served under `/sonogram/`. `npm run preview -w web` does that locally. Every push to `master` runs the tests and publishes the site to GitHub Pages.
 
 | Folder | Contents |
 | --- | --- |

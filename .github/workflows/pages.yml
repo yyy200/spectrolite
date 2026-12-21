@@ -1,0 +1,65 @@
+name: Publish
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Let a running deployment finish, and only keep the newest one waiting.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  WASM_PACK_URL: https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.2/wasm-pack-v0.15.2-x86_64-unknown-linux-musl.tar.gz
+  WASM_PACK_SHA256: 2de6f571dc0dcaa5e141930310b2ac63be16d93712f74897c110399a16203adf
+  BINARYEN_URL: https://github.com/WebAssembly/binaryen/releases/download/version_134.a/binaryen-version_134.a-x86_64-linux.tar.gz
+  BINARYEN_SHA256: 1d36402f83ccef82f7d53ed5cc4a1f55b73b4e9e141e469397cdcdc33d46f6dd
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Rust, wasm-pack and binaryen
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+          fetch() {
+            curl -sSfL --retry 3 "$1" -o "$RUNNER_TEMP/$3.tar.gz"
+            echo "$2  $RUNNER_TEMP/$3.tar.gz" | sha256sum --check
+            mkdir "$RUNNER_TEMP/$3"
+            tar -xzf "$RUNNER_TEMP/$3.tar.gz" -C "$RUNNER_TEMP/$3" --strip-components=1
+          }
+          fetch "$WASM_PACK_URL" "$WASM_PACK_SHA256" wasm-pack
+          fetch "$BINARYEN_URL" "$BINARYEN_SHA256" binaryen
+          echo "$RUNNER_TEMP/wasm-pack" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/binaryen/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
