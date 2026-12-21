@@ -1,0 +1,15 @@
+[package]
+name = "sonogram-native-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+sonogram-core = { path = "../../core" }
+
+# Same as core/Cargo.toml, so that only the target differs.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

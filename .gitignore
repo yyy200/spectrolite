@@ -5,3 +5,6 @@ node_modules/
 /bench/*.mp3
 .DS_Store
 *.log
+/performance/files/
+/performance/.trial/
+/performance/native/target/
