@@ -2,6 +2,7 @@ import './style.css';
 import { Analysis } from './analysis';
 import { formatTime, frequencyTicks, renderTicks, timeTicks, type Tick } from './axes';
 import type { ColormapName } from './colormaps';
+import { download, toPng } from './export';
 import { frequencyScale } from './frequency';
 import { attachGestures } from './gestures';
 import { Player } from './player';
@@ -20,6 +21,7 @@ const message = byId('message');
 const fileInput = byId<HTMLInputElement>('file');
 const playButton = byId<HTMLButtonElement>('play');
 const fitButton = byId<HTMLButtonElement>('fit');
+const exportButton = byId<HTMLButtonElement>('export');
 const gain = byId<HTMLInputElement>('gain');
 const range = byId<HTMLInputElement>('range');
 const colormap = byId<HTMLSelectElement>('colormap');
@@ -108,7 +110,7 @@ function showMessage(text: string): void {
 }
 
 function setReady(ready: boolean): void {
-  for (const button of [playButton, fitButton]) button.disabled = !ready;
+  for (const button of [playButton, fitButton, exportButton]) button.disabled = !ready;
 }
 
 // Loading
@@ -240,6 +242,16 @@ byId('time').closest('footer')!.addEventListener('input', () => {
 
 playButton.addEventListener('click', () => player.toggle());
 fitButton.addEventListener('click', fit);
+exportButton.addEventListener('click', async () => {
+  // Draw and copy in one task, because WebGL discards the pixels afterwards.
+  const ticks = render();
+  try {
+    const png = await toPng({ plot: canvas, scale: canvas.width / plot.clientWidth, ...ticks });
+    download(png, `${file?.name.replace(/\.[^.]+$/, '')}-spectrogram.png`);
+  } catch (error) {
+    alert(`Export failed: ${error instanceof Error ? error.message : String(error)}.`);
+  }
+});
 
 // Startup
 
