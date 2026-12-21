@@ -1,9 +1,11 @@
 import './style.css';
 import { Analysis } from './analysis';
-import { frequencyTicks, renderTicks, timeTicks } from './axes';
+import { formatTime, frequencyTicks, renderTicks, timeTicks, type Tick } from './axes';
+import type { ColormapName } from './colormaps';
 import { frequencyScale } from './frequency';
 import { attachGestures } from './gestures';
-import type { Layout, LoadRequest } from './protocol';
+import { Player } from './player';
+import type { LoadRequest } from './protocol';
 import { Renderer, type Style } from './renderer';
 import { View } from './view';
 
@@ -13,24 +15,32 @@ function byId<T extends HTMLElement>(id: string): T {
 
 const plot = byId('plot');
 const canvas = byId<HTMLCanvasElement>('canvas');
+const cursor = byId('cursor');
 const message = byId('message');
-const fileName = byId('name');
 const fileInput = byId<HTMLInputElement>('file');
+const playButton = byId<HTMLButtonElement>('play');
+const fitButton = byId<HTMLButtonElement>('fit');
+const gain = byId<HTMLInputElement>('gain');
+const range = byId<HTMLInputElement>('range');
+const colormap = byId<HTMLSelectElement>('colormap');
+const logScale = document.querySelector<HTMLInputElement>('input[name=scale][value=log]')!;
 
 /** `?wasm=scalar` or `?wasm=simd` overrides the SIMD check, for benchmarks. */
 const requestedBuild = new URLSearchParams(location.search).get('wasm');
 const build: LoadRequest['build'] =
   requestedBuild === 'simd' || requestedBuild === 'scalar' ? requestedBuild : 'auto';
 
-const view = new View();
-const style: Style = {
-  colormap: 'viridis',
-  gainDb: 20,
-  rangeDb: 70,
-  frequency: frequencyScale(false, 44_100),
-};
+let file: File | undefined;
+/** Known once the worker has found the audio stream. */
+let track: { sampleRate: number; columnsPerSecond: number } | undefined;
 let renderer: Renderer | undefined;
-let track: { file: File; sampleRate: number; layout: Layout } | undefined;
+/** Percentage read, or undefined when nothing is loading. */
+let loading: number | undefined;
+
+const view = new View();
+const player = new Player(updatePlayback);
+
+// Drawing
 
 let frameRequested = false;
 function invalidate(): void {
@@ -42,14 +52,54 @@ function invalidate(): void {
   });
 }
 
-function render(): void {
+function currentStyle(sampleRate: number): Style {
+  return {
+    colormap: colormap.value as ColormapName,
+    gainDb: gain.valueAsNumber,
+    rangeDb: range.valueAsNumber,
+    frequency: frequencyScale(logScale.checked, sampleRate),
+  };
+}
+
+function render(): { time: Tick[]; frequency: Tick[] } {
+  const style = currentStyle(track?.sampleRate ?? 44_100);
   renderer?.draw(view, style);
-  if (!track) return;
-  const secondsPerColumn = track.layout.hop / track.sampleRate;
-  const { clientWidth, clientHeight } = plot;
-  const time = timeTicks(view.start * secondsPerColumn, view.span * secondsPerColumn, clientWidth);
+  let time: Tick[] = [];
+  let frequency: Tick[] = [];
+  if (track) {
+    const rate = track.columnsPerSecond;
+    time = timeTicks(view.start / rate, view.span / rate, plot.clientWidth);
+    frequency = frequencyTicks(style.frequency, plot.clientHeight);
+  }
   renderTicks(byId('time-axis'), time, 'left');
-  renderTicks(byId('hz-axis'), frequencyTicks(style.frequency, clientHeight), 'bottom');
+  renderTicks(byId('hz-axis'), frequency, 'bottom');
+  updateCursor();
+  return { time, frequency };
+}
+
+function updateCursor(): void {
+  const x = track ? view.toX(player.time * track.columnsPerSecond) : -1;
+  cursor.hidden = x < 0 || x > 1;
+  cursor.style.transform = `translateX(${x * plot.clientWidth}px)`;
+}
+
+function updateTime(): void {
+  byId('time').textContent = track
+    ? `${formatTime(player.time)} of ${formatTime(view.total / track.columnsPerSecond)}` +
+      (loading === undefined ? '' : `, reading ${loading}%`)
+    : '';
+}
+
+function updatePlayback(): void {
+  playButton.textContent = player.playing ? 'Pause' : 'Play';
+  updateTime();
+  const wasVisible = !cursor.hidden;
+  updateCursor();
+  // Turn the page when the cursor runs off the right edge, but not if the user scrolled away.
+  if (player.playing && wasVisible && cursor.hidden && !plot.matches(':active')) {
+    view.panBy(1);
+    invalidate();
+  }
 }
 
 function showMessage(text: string): void {
@@ -57,80 +107,141 @@ function showMessage(text: string): void {
   message.hidden = !text;
 }
 
+function setReady(ready: boolean): void {
+  for (const button of [playButton, fitButton]) button.disabled = !ready;
+}
+
+// Loading
+
 const analysis = new Analysis({
   opened({ sampleRate, layout }) {
-    if (!current) return;
     renderer?.reset(layout);
-    track = { file: current, sampleRate, layout };
-    style.frequency = frequencyScale(style.frequency.log, sampleRate);
+    track = { sampleRate, columnsPerSecond: sampleRate / layout.hop };
     showMessage('');
+    setReady(true);
   },
   block(block) {
     renderer?.addBlock(block);
     invalidate();
   },
-  progress({ estimatedSamples }) {
-    if (track) view.setTotal(estimatedSamples / track.layout.hop);
-    invalidate();
+  progress({ bytesRead, totalBytes, estimatedSamples }) {
+    loading = Math.floor((bytesRead / totalBytes) * 100);
+    setLength(estimatedSamples);
   },
   done({ samples, timings }) {
-    if (track) view.setTotal(samples / track.layout.hop);
-    invalidate();
-    console.info('sonogram timings', timings);
+    loading = undefined;
+    setLength(samples);
+    console.info('sonogram timings', JSON.stringify(timings));
   },
   error({ message: reason }) {
-    showMessage(`Can't show ${current?.name ?? 'this file'}: ${reason}.`);
+    loading = undefined;
+    updateTime();
+    showMessage(`Can't read ${file?.name ?? 'this file'}: ${reason}.`);
   },
 });
 
-let current: File | undefined;
-function open(file: File): void {
-  current = file;
+function setLength(samples: number): void {
+  if (!track) return;
+  view.setTotal((samples / track.sampleRate) * track.columnsPerSecond);
+  updateTime();
+  invalidate();
+}
+
+function open(next: File): void {
+  file = next;
   track = undefined;
+  loading = 0;
   renderer?.reset();
   view.reset();
-  fileName.textContent = file.name;
+  setReady(false);
+  byId('name').textContent = file.name;
+  document.title = `${file.name} | sonogram`;
   showMessage('Reading the file…');
+  player.load(file);
   analysis.load(file, build);
+  updatePlayback();
   invalidate();
 }
 
 fileInput.addEventListener('change', () => {
-  const file = fileInput.files?.[0];
-  if (file) open(file);
+  const picked = fileInput.files?.[0];
+  if (picked) open(picked);
   // Lets the same file be picked again.
   fileInput.value = '';
 });
 
-let dragDepth = 0;
-addEventListener('dragenter', () => {
-  dragDepth += 1;
+addEventListener('dragover', (event) => {
+  event.preventDefault();
   plot.classList.add('dropping');
 });
-addEventListener('dragleave', () => {
-  dragDepth -= 1;
-  if (dragDepth === 0) plot.classList.remove('dropping');
+addEventListener('dragleave', (event) => {
+  // No related target means the pointer left the window.
+  if (!event.relatedTarget) plot.classList.remove('dropping');
 });
-addEventListener('dragover', (event) => event.preventDefault());
 addEventListener('drop', (event) => {
   event.preventDefault();
-  dragDepth = 0;
   plot.classList.remove('dropping');
-  const file = event.dataTransfer?.files[0];
-  if (file) open(file);
+  const dropped = event.dataTransfer?.files[0];
+  if (dropped) open(dropped);
 });
 
+// Controls
+
+function zoom(x: number, factor: number): void {
+  view.zoomAt(x, factor);
+  invalidate();
+}
+
+function pan(fraction: number): void {
+  view.panBy(fraction);
+  invalidate();
+}
+
+function fit(): void {
+  view.fit();
+  invalidate();
+}
+
 attachGestures(plot, {
-  zoom(x, factor) {
-    view.zoomAt(x, factor);
-    invalidate();
+  zoom,
+  pan,
+  tap(x) {
+    if (track) player.seek(view.toColumn(x) / track.columnsPerSecond);
+    updatePlayback();
   },
-  pan(fraction) {
-    view.panBy(fraction);
-    invalidate();
-  },
-  tap() {},
 });
+
+plot.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || !track) return;
+  const actions: Record<string, () => void> = {
+    ' ': () => player.toggle(),
+    ArrowLeft: () => pan(-0.1),
+    ArrowRight: () => pan(0.1),
+    '+': () => zoom(0.5, 1 / 1.5),
+    '=': () => zoom(0.5, 1 / 1.5),
+    '-': () => zoom(0.5, 1.5),
+    '0': fit,
+  };
+  const action = actions[event.key];
+  if (!action) return;
+  event.preventDefault();
+  action();
+});
+
+function updateOutputs(): void {
+  for (const slider of [gain, range]) {
+    document.querySelector(`output[for=${slider.id}]`)!.textContent = `${slider.value} dB`;
+  }
+}
+byId('time').closest('footer')!.addEventListener('input', () => {
+  updateOutputs();
+  invalidate();
+});
+
+playButton.addEventListener('click', () => player.toggle());
+fitButton.addEventListener('click', fit);
+
+// Startup
 
 function startRenderer(): void {
   try {
@@ -138,6 +249,7 @@ function startRenderer(): void {
   } catch (error) {
     renderer = undefined;
     showMessage(error instanceof Error ? error.message : String(error));
+    fileInput.disabled = true;
   }
 }
 
@@ -145,7 +257,7 @@ canvas.addEventListener('webglcontextlost', (event) => event.preventDefault());
 canvas.addEventListener('webglcontextrestored', () => {
   // The tiles only lived on the GPU, so read the file again.
   startRenderer();
-  if (current) open(current);
+  if (file) open(file);
 });
 
 new ResizeObserver(() => {
@@ -155,4 +267,5 @@ new ResizeObserver(() => {
   render();
 }).observe(plot);
 
+updateOutputs();
 startRenderer();

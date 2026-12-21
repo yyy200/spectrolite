@@ -29,7 +29,8 @@ body {
   overscroll-behavior: none;
 }
 
-header {
+header,
+footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -53,6 +54,11 @@ button,
   color: var(--ink);
   background: var(--paper-raised);
   cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 button:hover:enabled,
@@ -90,7 +96,7 @@ main {
   flex: 1;
   grid-template: minmax(0, 1fr) 28px / 60px minmax(0, 1fr);
   min-height: 0;
-  padding-right: 16px;
+  padding-right: 28px;
 }
 
 #plot {
@@ -118,6 +124,18 @@ main {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* The recorder's pen. */
+#cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--pen);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 55%);
+  pointer-events: none;
 }
 
 #message {
@@ -178,4 +196,50 @@ main {
   left: 50%;
   width: 1px;
   height: 6px;
+}
+
+#play {
+  min-width: 5.2em;
+}
+
+#time {
+  flex: 1 0 9em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+fieldset,
+footer label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+fieldset {
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Floating makes the legend a normal flex neighbour instead of a line of its own. */
+legend {
+  float: left;
+  padding: 0;
+}
+
+input,
+select {
+  margin: 0;
+  font: inherit;
+  accent-color: var(--ink);
+}
+
+input[type='range'] {
+  width: 110px;
+}
+
+output {
+  min-width: 3.4em;
+  font-variant-numeric: tabular-nums;
 }

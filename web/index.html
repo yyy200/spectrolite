@@ -19,10 +19,38 @@
       <div id="hz-axis" class="axis" aria-hidden="true"></div>
       <div id="plot" tabindex="0" role="application" aria-label="Spectrogram">
         <canvas id="canvas"></canvas>
+        <div id="cursor" hidden></div>
         <p id="message" role="status">Drop an MP3 here. It stays on your computer.</p>
       </div>
       <div id="time-axis" class="axis" aria-hidden="true"></div>
     </main>
+    <footer>
+      <button id="play" type="button" disabled>Play</button>
+      <p id="time"></p>
+      <button id="fit" type="button" disabled>Show all</button>
+      <fieldset>
+        <legend>Frequency</legend>
+        <label><input type="radio" name="scale" value="linear" checked /> Linear</label>
+        <label><input type="radio" name="scale" value="log" /> Log</label>
+      </fieldset>
+      <label>
+        Colours
+        <select id="colormap">
+          <option value="viridis">Viridis</option>
+          <option value="magma">Magma</option>
+        </select>
+      </label>
+      <label>
+        Gain
+        <input id="gain" type="range" min="-20" max="60" value="20" />
+        <output for="gain"></output>
+      </label>
+      <label>
+        Range
+        <input id="range" type="range" min="20" max="90" value="70" />
+        <output for="range"></output>
+      </label>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
