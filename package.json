@@ -1,0 +1,12 @@
+{
+  "name": "sonogram",
+  "private": true,
+  "type": "module",
+  "workspaces": ["web"],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "build": "npm run build:wasm && npm run build -w web",
+    "test": "bash scripts/cargo.sh test --manifest-path core/Cargo.toml"
+  }
+}
