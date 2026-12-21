@@ -3,12 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="See the spectrogram of an MP3 without uploading it." />
+    <meta name="theme-color" content="#d5dde0" />
+    <link rel="icon" href="data:," />
     <title>sonogram</title>
   </head>
   <body>
-    <main id="app">
+    <header>
       <h1>sonogram</h1>
-      <p>Drop an MP3 here to see its spectrogram.</p>
+      <label class="button" for="file">Open MP3</label>
+      <input id="file" type="file" accept=".mp3,audio/mpeg" />
+      <p id="name"></p>
+    </header>
+    <main>
+      <div id="hz-axis" class="axis" aria-hidden="true"></div>
+      <div id="plot" tabindex="0" role="application" aria-label="Spectrogram">
+        <canvas id="canvas"></canvas>
+        <p id="message" role="status">Drop an MP3 here. It stays on your computer.</p>
+      </div>
+      <div id="time-axis" class="axis" aria-hidden="true"></div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

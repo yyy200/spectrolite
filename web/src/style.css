@@ -1,4 +1,181 @@
+/* Pale recorder paper around the plot, with pen red for the playhead. */
 :root {
-  color-scheme: dark;
-  font-family: system-ui, sans-serif;
+  --paper: #d5dde0;
+  --paper-raised: #e8edee;
+  --rule: #93a3aa;
+  --ink: #17262d;
+  --ink-soft: #485a62;
+  --pen: #e0261b;
+  color-scheme: light;
+  font: 15px/1.4 'Avenir Next', 'Segoe UI', 'Noto Sans', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+button,
+.button {
+  padding: 5px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-raised);
+  cursor: pointer;
+}
+
+button:hover:enabled,
+.button:hover {
+  color: var(--paper-raised);
+  background: var(--ink);
+}
+
+:focus-visible,
+header:has(#file:focus-visible) .button {
+  outline: 2px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* Hidden, but still reachable with the keyboard. */
+#file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+#name {
+  flex: 1 1 8em;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+main {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) 28px / 60px minmax(0, 1fr);
+  min-height: 0;
+  padding-right: 16px;
+}
+
+#plot {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#plot:active {
+  cursor: grabbing;
+}
+
+#plot.dropping::after {
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--pen);
+  content: '';
+}
+
+#canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  font-size: 21px;
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+
+.axis {
+  position: relative;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.axis span {
+  position: absolute;
+  white-space: nowrap;
+}
+
+#hz-axis span {
+  right: 0;
+  padding-right: 10px;
+  transform: translateY(50%);
+}
+
+#time-axis {
+  grid-column: 2;
+}
+
+#time-axis span {
+  padding-top: 7px;
+  transform: translateX(-50%);
+}
+
+.axis span::before {
+  position: absolute;
+  background: var(--rule);
+  content: '';
+}
+
+#hz-axis span::before {
+  top: 50%;
+  right: 0;
+  width: 6px;
+  height: 1px;
+}
+
+#time-axis span::before {
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 6px;
 }
