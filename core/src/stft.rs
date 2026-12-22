@@ -54,6 +54,12 @@ impl Stft {
         }
     }
 
+    /// Carries on after `columns` finished columns out of `samples` samples. `pending` starts where
+    /// the next column's window does.
+    pub fn resume(columns: usize, samples: usize, pending: &[f32]) -> Self {
+        Stft { pending: pending.to_vec(), samples, columns, ..Self::new() }
+    }
+
     /// Adds mono samples and appends every completed column to `out`, `BINS` bytes each.
     pub fn push(&mut self, samples: &[f32], out: &mut Vec<u8>) {
         self.samples += samples.len();
@@ -185,6 +191,21 @@ mod tests {
             }
             stft.finish(&mut out);
             assert_eq!(out, whole, "chunk size {size}");
+        }
+    }
+
+    #[test]
+    fn resuming_does_not_change_the_result() {
+        let samples = sine(3210.0, 0.7, 20_001);
+        let whole = analyse(&samples).concat();
+        for columns in [0, 1, 7] {
+            // What another implementation holds after that many columns of the first 9000 samples.
+            let padded = [vec![0.0; FFT_SIZE / 2], samples[..9000].to_vec()].concat();
+            let mut stft = Stft::resume(columns, 9000, &padded[columns * HOP..]);
+            let mut out = whole[..columns * BINS].to_vec();
+            stft.push(&samples[9000..], &mut out);
+            stft.finish(&mut out);
+            assert_eq!(out, whole, "after {columns} columns");
         }
     }
 

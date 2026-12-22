@@ -62,26 +62,19 @@ impl Block {
     }
 }
 
-/// Turns MP3 bytes into spectrogram blocks.
-///
-/// Decoding and analysis are separate calls so that the caller can time them.
+/// Turns MP3 bytes into mono samples.
 #[wasm_bindgen]
 #[derive(Default)]
-pub struct Analyzer {
+pub struct Decoder {
     decoder: Mp3Decoder,
-    stft: Stft,
-    pyramid: Pyramid,
     samples: Vec<f32>,
-    columns: Vec<u8>,
-    decoded: u64,
-    ended: bool,
 }
 
 #[wasm_bindgen]
-impl Analyzer {
+impl Decoder {
     #[wasm_bindgen(constructor)]
-    pub fn new() -> Analyzer {
-        Analyzer::default()
+    pub fn new() -> Decoder {
+        Decoder::default()
     }
 
     /// Feeds the next slice of the file and decodes it.
@@ -93,28 +86,14 @@ impl Analyzer {
     /// Decodes what is left after the last slice.
     pub fn finish(&mut self) -> Result<(), JsError> {
         self.decoder.finish(&mut self.samples)?;
-        self.ended = true;
         Ok(())
     }
 
-    /// Runs the STFT over everything decoded since the last call.
-    pub fn analyze(&mut self) {
-        self.stft.push(&self.samples, &mut self.columns);
-        self.decoded += self.samples.len() as u64;
-        self.samples.clear();
-        if self.ended {
-            self.stft.finish(&mut self.columns);
-        }
-        self.pyramid.push(&self.columns);
-        self.columns.clear();
-        if self.ended {
-            self.pyramid.finish();
-        }
-    }
-
-    /// Takes the next finished block, or `undefined` when more input is needed.
-    pub fn next_block(&mut self) -> Option<Block> {
-        self.pyramid.next_block().map(Block)
+    /// Takes everything decoded since the last call.
+    pub fn take_samples(&mut self) -> Vec<f32> {
+        // The next slice needs about as much room as this one.
+        let next = Vec::with_capacity(self.samples.len());
+        std::mem::replace(&mut self.samples, next)
     }
 
     /// Sample rate in Hz, or 0 before the stream has been found.
@@ -123,15 +102,90 @@ impl Analyzer {
         self.decoder.sample_rate().unwrap_or(0)
     }
 
-    /// Samples analysed so far.
-    #[wasm_bindgen(getter)]
-    pub fn decoded_samples(&self) -> f64 {
-        self.decoded as f64
-    }
-
     /// Length from the file's header, or 0 if it has none.
     #[wasm_bindgen(getter)]
     pub fn total_samples(&self) -> f64 {
         self.decoder.total_samples().unwrap_or(0) as f64
+    }
+}
+
+/// Collects dB columns computed elsewhere into blocks.
+#[wasm_bindgen]
+#[derive(Default)]
+pub struct Tiles(Pyramid);
+
+#[wasm_bindgen]
+impl Tiles {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Tiles {
+        Tiles::default()
+    }
+
+    /// Adds columns that start `stride` bytes apart, which may be more than one column's length.
+    pub fn push(&mut self, columns: &[u8], stride: usize) {
+        for column in columns.chunks(stride) {
+            self.0.push(&column[..stft::BINS]);
+        }
+    }
+
+    /// Completes the coarse levels after the last column.
+    pub fn finish(&mut self) {
+        self.0.finish();
+    }
+
+    /// Takes the next finished block, or `undefined` when more input is needed.
+    pub fn next_block(&mut self) -> Option<Block> {
+        self.0.next_block().map(Block)
+    }
+}
+
+/// Turns mono samples into blocks.
+#[wasm_bindgen]
+#[derive(Default)]
+pub struct Analyzer {
+    stft: Stft,
+    pyramid: Pyramid,
+    columns: Vec<u8>,
+}
+
+#[wasm_bindgen]
+impl Analyzer {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Analyzer {
+        Analyzer::default()
+    }
+
+    /// Carries on from another STFT that stopped after `columns` columns, all of them in `tiles`.
+    /// `pending` are the samples from the start of the next column's window, and `samples` is
+    /// how many were received in total.
+    pub fn resume(tiles: Tiles, columns: usize, samples: usize, pending: &[f32]) -> Analyzer {
+        Analyzer {
+            stft: Stft::resume(columns, samples, pending),
+            pyramid: tiles.0,
+            columns: Vec::new(),
+        }
+    }
+
+    /// Runs the STFT over the next samples.
+    pub fn analyze(&mut self, samples: &[f32]) {
+        self.stft.push(samples, &mut self.columns);
+        self.flush();
+    }
+
+    /// Analyses what is left after the last samples.
+    pub fn finish(&mut self) {
+        self.stft.finish(&mut self.columns);
+        self.flush();
+        self.pyramid.finish();
+    }
+
+    /// Takes the next finished block, or `undefined` when more input is needed.
+    pub fn next_block(&mut self) -> Option<Block> {
+        self.pyramid.next_block().map(Block)
+    }
+
+    fn flush(&mut self) {
+        self.pyramid.push(&self.columns);
+        self.columns.clear();
     }
 }

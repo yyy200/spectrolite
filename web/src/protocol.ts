@@ -30,6 +30,9 @@ export type WorkerRequest = LoadRequest | BlockAck;
 
 export type WasmBuild = 'simd' | 'scalar';
 
+/** What runs the STFT, as shown to the user. */
+export type BackendName = 'wasm SIMD' | 'wasm' | 'WebGPU';
+
 /** The audio stream was found. Sent before any block. */
 export interface OpenedMessage {
   type: 'opened';

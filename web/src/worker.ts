@@ -1,7 +1,6 @@
 import { simd } from 'wasm-feature-detect';
+import { WasmStftBackend, type Core, type StftBackend } from './backend';
 import type { Layout, LoadRequest, WasmBuild, WorkerRequest, WorkerResponse } from './protocol';
-
-type Core = typeof import('./wasm/simd/sonogram_core.js');
 
 const SLICE_BYTES = 1024 * 1024;
 /** Blocks sent but not yet used by the main thread. A slice yields at least one per level. */
@@ -55,12 +54,18 @@ async function load({ id, file, build: requested }: LoadRequest): Promise<void> 
   const core = await loadCore(build);
   if (id !== currentId) return;
 
-  const analyzer = new core.Analyzer();
+  const decoder = new core.Decoder();
+  let backend: StftBackend | undefined;
+  let samples = 0;
   let decodeMs = 0;
   let stftMs = 0;
   let firstBlockMs = 0;
   let opened = false;
   try {
+    backend = new WasmStftBackend(core, build);
+    await backend.init();
+    if (id !== currentId) return;
+
     let offset = 0;
     let last = false;
     while (!last) {
@@ -70,35 +75,35 @@ async function load({ id, file, build: requested }: LoadRequest): Promise<void> 
       last = offset >= file.size || bytes.length === 0;
 
       const t0 = performance.now();
-      analyzer.decode(bytes);
-      if (last) analyzer.finish();
-      const t1 = performance.now();
-      analyzer.analyze();
-      const t2 = performance.now();
-      decodeMs += t1 - t0;
-      stftMs += t2 - t1;
+      decoder.decode(bytes);
+      if (last) decoder.finish();
+      const pcm = decoder.take_samples();
+      decodeMs += performance.now() - t0;
+      samples += pcm.length;
 
-      if (!opened && analyzer.sample_rate > 0) {
+      if (!opened && decoder.sample_rate > 0) {
         opened = true;
-        post({ type: 'opened', id, sampleRate: analyzer.sample_rate, layout: readLayout(core) });
+        post({ type: 'opened', id, sampleRate: decoder.sample_rate, layout: readLayout(core) });
       }
-      for (let block = analyzer.next_block(); block; block = analyzer.next_block()) {
-        const { level, start, width } = block;
-        const data = block.into_data() as Uint8Array<ArrayBuffer>;
-        post({ type: 'block', id, level, start, width, data }, [data.buffer]);
+      const t1 = performance.now();
+      let blocks = await backend.process(pcm);
+      if (last) blocks = await backend.finish();
+      stftMs += performance.now() - t1;
+      if (id !== currentId) return;
+      for (const block of blocks) {
+        post({ type: 'block', id, ...block }, [block.data.buffer]);
         unacked += 1;
         firstBlockMs ||= performance.now() - began;
       }
-      const decodedSamples = analyzer.decoded_samples;
       post({
         type: 'progress',
         id,
         bytesRead: offset,
         totalBytes: file.size,
-        decodedSamples,
+        decodedSamples: samples,
         estimatedSamples: Math.max(
-          decodedSamples,
-          analyzer.total_samples || (decodedSamples * file.size) / Math.max(offset, 1),
+          samples,
+          decoder.total_samples || (samples * file.size) / Math.max(offset, 1),
         ),
       });
       while (unacked >= MAX_UNACKED && id === currentId) {
@@ -106,14 +111,13 @@ async function load({ id, file, build: requested }: LoadRequest): Promise<void> 
       }
       if (id !== currentId) return;
     }
-    const samples = analyzer.decoded_samples;
     post({
       type: 'done',
       id,
       samples,
       timings: {
         build,
-        minutes: samples / analyzer.sample_rate / 60,
+        minutes: samples / decoder.sample_rate / 60,
         decodeMs,
         stftMs,
         firstBlockMs,
@@ -121,7 +125,8 @@ async function load({ id, file, build: requested }: LoadRequest): Promise<void> 
       },
     });
   } finally {
-    analyzer.free();
+    backend?.dispose();
+    decoder.free();
   }
 }
 
