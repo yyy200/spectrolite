@@ -143,6 +143,7 @@ async function load({ id, file, build: requested, backend: wanted }: LoadRequest
       samples,
       timings: {
         build,
+        ...(import.meta.env.VITE_ENABLE_WEBGPU === 'true' && { backend: backend.name }),
         minutes: samples / decoder.sample_rate / 60,
         decodeMs,
         stftMs,

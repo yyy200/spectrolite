@@ -15,7 +15,7 @@ const TYPES = {
 /**
  * `scripts` are files in this folder that run in the page before sonogram does. `worker` is code to
  * run first in sonogram's worker. `handle` gets every request, and returns true if it answered.
- * With `tls`, a key and certificate, it uses https.
+ * With `tls`, a key and certificate, it uses https. `dist` is the folder with the build.
  */
 export async function serve({
   host = '127.0.0.1',
@@ -24,6 +24,7 @@ export async function serve({
   worker = '',
   handle,
   tls,
+  dist = DIST,
 } = {}) {
   const added = new Map();
   for (const name of scripts) added.set(`/${name}`, await readFile(new URL(name, import.meta.url)));
@@ -38,7 +39,7 @@ export async function serve({
         if (!pathname.startsWith('/sonogram/')) throw new Error('not found');
         const name = normalize(pathname.slice('/sonogram'.length)).replace(/\/$/, '/index.html');
         type = TYPES[extname(name)] ?? 'application/octet-stream';
-        body = await readFile(DIST + name);
+        body = await readFile(dist + name);
         if (name === '/index.html') body = body.toString().replace('<head>', `<head>${tags}`);
         else if (worker && name.startsWith('/assets/worker-')) body = `${worker}\n${body}`;
       }

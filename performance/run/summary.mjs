@@ -28,6 +28,7 @@ const load = (runs) => {
 const COLUMNS = {
   speed: load,
   variety: load,
+  backends: load,
   native: load,
   memory: (runs) => ({
     'Browser before, MB': spread(runs.map((r) => r.result.baseline.total), 0),
@@ -69,24 +70,25 @@ for (const name of files.sort()) {
   for (const run of runs) {
     if (run.error && test !== 'length') continue;
     // Different devices, builds, browser versions or test files are never mixed.
-    const key = [run.browser, run.version, run.file, run.build, run.motion, run.scale, run.app.build, run.fileHash, run.machine.model];
+    const key = [run.browser, run.version, run.file, run.build, run.backend, run.motion, run.scale, run.app.build, run.fileHash, run.machine.model];
     const group = groups.get(key.join()) ?? [];
     groups.set(key.join(), [...group, run]);
   }
   const rows = [...groups.values()].map((group) => {
-    const { browser, version, file, build, motion, scale, machine } = group[0];
+    const { browser, version, file, build, backend, motion, scale, machine } = group[0];
     return {
       ...(iphone ? { Phone: machine.model } : {}),
       Browser: version ? `${browser} ${version.split('.')[0]}` : browser,
       File: file,
       ...(build ? { Build: build } : {}),
+      ...(backend ? { Backend: backend } : {}),
       ...(motion ? { Motion: motion, Scale: scale } : {}),
       ...COLUMNS[test](group),
       Runs: group.length,
       ...(iphone ? {} : { 'Mac in use': group.filter((run) => run.disturbed).length }),
     };
   });
-  const order = (row) => `${row.Phone ?? ''} ${row.File.padStart(12)} ${row.Browser} ${row.Build ?? ''} ${row.Motion ?? ''} ${row.Scale ?? ''}`;
+  const order = (row) => `${row.Phone ?? ''} ${row.File.padStart(12)} ${row.Browser} ${row.Build ?? row.Backend ?? ''} ${row.Motion ?? ''} ${row.Scale ?? ''}`;
   rows.sort((a, b) => order(a).localeCompare(order(b), 'en', { numeric: true }));
   console.log(`\n## ${test}\n`);
   if (rows.length) {

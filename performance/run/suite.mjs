@@ -1,6 +1,6 @@
 // Runs one part of the suite: node performance/run/suite.mjs <test> [options]
 //
-//   speed | variety | memory | reopen | smoothness | native
+//   speed | variety | memory | reopen | smoothness | native | backends
 //
 //   --browser chrome,safari   only these browsers
 //   --minutes 10              stop starting new runs after this long (default 10)
@@ -16,7 +16,7 @@ import { BROWSERS, launch, versionOf } from './browsers.mjs';
 import { appVersion, machine, state } from './conditions.mjs';
 import { pathOf, sha256 } from './files.mjs';
 import { peakDuring, settled } from './memory.mjs';
-import { FILES, RESULTS, ROOT, TRIAL } from './paths.mjs';
+import { DIST_GPU, FILES, RESULTS, ROOT, TRIAL } from './paths.mjs';
 import { serve } from './server.mjs';
 
 const { positionals, values: options } = parseArgs({
@@ -43,6 +43,20 @@ const finished = (page) => page.evaluate('__perf.finished()');
 async function measureLoad({ page, file }) {
   await pick(page, file);
   return finished(page);
+}
+
+/** Address options that force each backend. */
+const BACKENDS = {
+  wasm: '?backend=wasm&wasm=scalar',
+  'wasm SIMD': '?backend=wasm&wasm=simd',
+  WebGPU: '?backend=webgpu&wasm=simd',
+};
+
+async function measureBackend({ page, file, backend }) {
+  const result = await measureLoad({ page, file });
+  const used = result.timings.backend;
+  if (used !== backend) throw new Error(`${used} ran instead of ${backend}`);
+  return result;
 }
 
 async function measureMemory({ page, browser, file, opens }) {
@@ -136,6 +150,18 @@ const TESTS = {
         { motion: 'loading', scale: 'linear' },
       ]),
   },
+  backends: {
+    runs: 10,
+    browsers: ['chrome', 'safari'],
+    dist: DIST_GPU,
+    measure: measureBackend,
+    cases: (browsers) =>
+      cross(
+        browsers,
+        each('file', trial ? ['1min'] : ['1min', '10min', '60min']),
+        each('backend', Object.keys(BACKENDS)),
+      ),
+  },
   native: {
     runs: 10,
     browsers: ['native'],
@@ -157,8 +183,8 @@ function shuffle(items) {
   return items;
 }
 
-const keyOf = ({ round, browser, file, build, opens, motion, scale }) =>
-  JSON.stringify([round, browser, file, build, opens, motion, scale]);
+const keyOf = ({ round, browser, file, build, opens, motion, scale, backend }) =>
+  JSON.stringify([round, browser, file, build, opens, motion, scale, backend]);
 
 async function main() {
   const plan = TESTS[test];
@@ -176,7 +202,7 @@ async function main() {
       '--manifest-path', `${ROOT}performance/native/Cargo.toml`,
     ], { stdio: 'inherit' });
   }
-  const app = appVersion();
+  const app = appVersion(plan.dist);
   if (app.modified && !trial) throw new Error('commit or undo changes to the app before measuring');
   const hashes = {};
   for (const { file } of cases) {
@@ -211,7 +237,7 @@ async function main() {
   const shared = { machine: machine(), app, trial, headless };
   // Keeps the Mac and its screen awake until this script ends.
   spawn('caffeinate', ['-dis', '-w', String(process.pid)], { stdio: 'ignore' }).unref();
-  const server = await serve();
+  const server = await serve({ dist: plan.dist });
   let page;
   let stopping = false;
   process.on('SIGINT', () => {
@@ -234,7 +260,8 @@ async function main() {
     try {
       if (run.browser === 'native') Object.assign(record, { result: runNative(run) });
       else {
-        page = await launch(run.browser, `${server.url}?wasm=${run.build ?? 'simd'}`, { headless });
+        const query = BACKENDS[run.backend] ?? `?wasm=${run.build ?? 'simd'}`;
+        page = await launch(run.browser, server.url + query, { headless });
         record.environment = await page.evaluate('__perf.environment()');
         // Let the browser finish its own start-up work.
         await sleep(2000);
@@ -261,7 +288,7 @@ async function main() {
     // Someone used the Mac if the last input came after this run began.
     record.disturbed = record.after.idleSeconds !== null && record.after.idleSeconds < record.seconds;
     appendFileSync(output, `${JSON.stringify({ ...record, ...shared })}\n`);
-    const label = [run.browser, run.file, run.build, run.motion, run.scale].filter(Boolean).join(' ');
+    const label = [run.browser, run.file, run.build, run.backend, run.motion, run.scale].filter(Boolean).join(' ');
     const note = record.error ? `FAILED: ${record.error}` : record.disturbed ? '(Mac in use)' : '';
     console.log(`${label}, round ${run.round}, ${record.seconds} s ${note}`);
     if (failures >= 3) {

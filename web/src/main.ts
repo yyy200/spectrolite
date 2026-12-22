@@ -161,7 +161,7 @@ const analysis = new Analysis({
     setLength(samples);
     const perMinute = (ms: number) => (ms / timings.minutes).toFixed(1);
     console.info(
-      `sonogram timings (${timings.build}), per minute of audio: ` +
+      `sonogram timings (${timings.backend ?? timings.build}), per minute of audio: ` +
         `decode ${perMinute(timings.decodeMs)} ms, STFT ${perMinute(timings.stftMs)} ms`,
       JSON.stringify(timings),
     );

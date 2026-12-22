@@ -72,6 +72,8 @@ export interface ProgressMessage {
 
 export interface Timings {
   build: WasmBuild;
+  /** What finished the STFT. Only set by builds with WebGPU. */
+  backend?: BackendName;
   minutes: number;
   decodeMs: number;
   stftMs: number;

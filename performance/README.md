@@ -125,6 +125,7 @@ The scripts test the production build in `web/dist` without changing it. A small
 | `node performance/run/suite.mjs reopen` | Memory after opening the 1-hour file five times | All |
 | `node performance/run/suite.mjs smoothness` | Frame times while panning, zooming, playing and loading | All |
 | `node performance/run/suite.mjs variety` | Load speed for other bitrates, sample rates, mono, and any MP3s in `performance/files/real/` | Chrome |
+| `node performance/run/suite.mjs backends` | The same as `speed` for the wasm, wasm SIMD and WebGPU STFT. Needs `npm run build:gpu` first | Chrome, Safari |
 | `node performance/run/suite.mjs native` | The same Rust code without a browser | None |
 
 - Run one command at a time, and leave the Mac alone while it runs.

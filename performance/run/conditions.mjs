@@ -21,10 +21,10 @@ export function machine() {
 }
 
 /** Identifies the app that was tested, whatever has changed in this folder since. */
-export function appVersion() {
+export function appVersion(dist = DIST) {
   const code = ['core', 'web', 'scripts', 'package-lock.json'];
   const hash = createHash('sha256');
-  for (const name of readdirSync(DIST, { recursive: true, withFileTypes: true })
+  for (const name of readdirSync(dist, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => `${entry.parentPath}/${entry.name}`)
     .sort()) {

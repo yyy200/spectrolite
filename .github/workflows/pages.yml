@@ -1,16 +1,18 @@
-name: Publish
+name: Build and publish
 
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Let a running deployment finish, and only keep the newest one waiting.
+# Let a running deployment finish, and only keep the newest one waiting. Pull requests have their
+# own group each, so they can't hold up or replace a deployment.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -47,11 +49,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
+      - run: npm run build:gpu
+      - run: bash scripts/check-default-build.sh
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
