@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
 import { extname, normalize } from 'node:path';
-import { DIST } from './paths.mjs';
+import { DIST, ROOT } from './paths.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -12,9 +12,12 @@ const TYPES = {
   '.wasm': 'application/wasm',
 };
 
+const SWAP = "export * from '/js/core.js'; export { default } from '/js/core.js';";
+
 /**
  * `scripts` are files in this folder that run in the page before sonogram does. `worker` is code to
  * run first in sonogram's worker. `handle` gets every request, and returns true if it answered.
+ * With `js`, sonogram gets the JavaScript version in performance/js instead of its Wasm module.
  * With `tls`, a key and certificate, it uses https.
  */
 export async function serve({
@@ -23,6 +26,7 @@ export async function serve({
   scripts = ['probe.js'],
   worker = '',
   handle,
+  js = false,
   tls,
 } = {}) {
   const added = new Map();
@@ -35,10 +39,12 @@ export async function serve({
       let body = added.get(pathname);
       let type = 'text/javascript';
       if (!body) {
-        if (!pathname.startsWith('/sonogram/')) throw new Error('not found');
-        const name = normalize(pathname.slice('/sonogram'.length)).replace(/\/$/, '/index.html');
+        const folder = js && pathname.startsWith('/js/') ? '/js' : '/sonogram';
+        if (!pathname.startsWith(`${folder}/`)) throw new Error('not found');
+        const name = normalize(pathname.slice(folder.length)).replace(/\/$/, '/index.html');
         type = TYPES[extname(name)] ?? 'application/octet-stream';
-        body = await readFile(DIST + name);
+        if (js && /^\/assets\/sonogram_core-.*\.js$/.test(name)) body = SWAP;
+        else body = await readFile((folder === '/js' ? `${ROOT}performance/js` : DIST) + name);
         if (name === '/index.html') body = body.toString().replace('<head>', `<head>${tags}`);
         else if (worker && name.startsWith('/assets/worker-')) body = `${worker}\n${body}`;
       }

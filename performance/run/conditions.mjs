@@ -37,6 +37,15 @@ export function appVersion() {
   };
 }
 
+/** Identifies the JavaScript version that was tested. */
+export function jsVersion() {
+  const hash = createHash('sha256');
+  for (const name of ['core.js', 'stft.js', 'pyramid.js', 'wasm/decoder_bg.wasm']) {
+    hash.update(readFileSync(`${ROOT}performance/js/${name}`));
+  }
+  return hash.digest('hex').slice(0, 16);
+}
+
 /** Read around every run. */
 export function state() {
   const idle = run('ioreg', '-c', 'IOHIDSystem', '-d', '4').match(/"HIDIdleTime" = (\d+)/)?.[1];

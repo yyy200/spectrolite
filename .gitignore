@@ -8,3 +8,5 @@ node_modules/
 /performance/files/
 /performance/.trial/
 /performance/native/target/
+/performance/js/wasm/
+/performance/js/decoder/target/
