@@ -113,7 +113,7 @@ const TESTS = {
     cases: (browsers) =>
       cross(
         browsers,
-        each('file', trial ? ['1min'] : ['60min', '120min', '180min']),
+        each('file', trial ? ['1min'] : ['60min', '120min', '180min', '240min']),
         each('opens', [1]),
       ),
   },

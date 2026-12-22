@@ -76,7 +76,7 @@ The scripts test the production build in `web/dist` without changing it. A small
 
 ## Before measuring
 
-1. Build the app and the test files. The files take about 1.4 GB and are not in git. The 4 and 6-hour ones are only for the iPhone.
+1. Build the app and the test files. The files take about 1.4 GB and are not in git. The 6-hour one is only for phones.
 
    ```bash
    npm run build
@@ -99,7 +99,7 @@ The scripts test the production build in `web/dist` without changing it. A small
 | Command | Measures | Browsers |
 | --- | --- | --- |
 | `node performance/run/suite.mjs speed` | Decode, STFT, first columns and whole load, for 1, 10 and 60 minutes, SIMD and scalar | All |
-| `node performance/run/suite.mjs memory` | Peak and settled memory for 1, 2 and 3 hours | All |
+| `node performance/run/suite.mjs memory` | Peak and settled memory for 1, 2, 3 and 4 hours | All |
 | `node performance/run/suite.mjs reopen` | Memory after opening the 1-hour file five times | All |
 | `node performance/run/suite.mjs smoothness` | Frame times while panning, zooming, playing and loading | All |
 | `node performance/run/suite.mjs variety` | Load speed for other bitrates, sample rates, mono, and any MP3s in `performance/files/real/` | Chrome |
