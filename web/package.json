@@ -7,11 +7,15 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && VITE_ENABLE_WEBGPU=false vite build",
     "build:gpu": "tsc --noEmit && VITE_ENABLE_WEBGPU=true vite build --outDir dist-gpu",
+    "test:browser": "vitest run",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.66.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "wasm-feature-detect": "^1.10.1"
