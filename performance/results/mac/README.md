@@ -4,6 +4,31 @@ Made by `node performance/run/summary.mjs`. Figures are medians, with the range 
 
 The first-columns time is blank where most runs have none: Safari often finishes a 1-minute file before it draws a frame.
 
+## js
+
+The `js` build has the STFT and zoom levels in JavaScript, and the MP3 decoder in Wasm with SIMD.
+
+| Browser | File | Build | Decode, ms per minute | STFT, ms per minute | First columns, ms | Whole file, s | Runs | Mac in use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chrome 159 | 10min | js | 35.7 (35.6 to 35.8) | 59.1 (58.9 to 59.1) | 122 (121 to 127) | 1.02 (1.02 to 1.02) | 5 | 0 |
+| chrome 159 | 10min | scalar | 52.9 (52.8 to 52.9) | 44.5 (44.4 to 44.5) | 150 (149 to 154) | 1.03 (1.03 to 1.03) | 5 | 0 |
+| chrome 159 | 10min | simd | 35.0 (34.8 to 35.3) | 31.5 (31.4 to 31.9) | 101 (97 to 102) | 0.73 (0.72 to 0.73) | 5 | 0 |
+| firefox 162 | 10min | js | 40.9 (40.9 to 42.0) | 53.0 (52.6 to 53.1) | 135 (131 to 135) | 1.03 (1.01 to 1.04) | 5 | 0 |
+| firefox 162 | 10min | scalar | 61.9 (61.7 to 62.3) | 46.4 (46.3 to 46.4) | 210 (207 to 211) | 1.16 (1.16 to 1.17) | 5 | 0 |
+| firefox 162 | 10min | simd | 39.8 (39.4 to 40.1) | 33.6 (33.3 to 33.8) | 137 (136 to 139) | 0.82 (0.81 to 0.82) | 5 | 0 |
+| safari 26 | 10min | js | 40.1 (40.1 to 40.2) | 41.7 (41.6 to 41.9) | 179 (178 to 180) | 0.91 (0.91 to 0.92) | 5 | 0 |
+| safari 26 | 10min | scalar | 64.9 (63.8 to 65.0) | 42.3 (42.1 to 42.4) | 214 (213 to 214) | 1.16 (1.15 to 1.16) | 5 | 0 |
+| safari 26 | 10min | simd | 40.7 (40.6 to 40.8) | 29.5 (29.4 to 29.5) | 163 (162 to 164) | 0.79 (0.79 to 0.80) | 5 | 0 |
+| chrome 159 | 60min | js | 33.7 (33.7 to 33.7) | 57.7 (57.5 to 57.8) | 122 (120 to 123) | 5.85 (5.84 to 5.86) | 5 | 0 |
+| chrome 159 | 60min | scalar | 48.5 (48.3 to 48.7) | 43.2 (43.1 to 43.3) | 154 (153 to 155) | 5.78 (5.76 to 5.80) | 5 | 0 |
+| chrome 159 | 60min | simd | 33.0 (32.9 to 33.1) | 30.7 (30.5 to 30.7) | 98 (98 to 99) | 4.10 (4.07 to 4.10) | 5 | 0 |
+| firefox 162 | 60min | js | 38.1 (37.7 to 38.1) | 52.8 (52.7 to 52.9) | 132 (132 to 135) | 5.86 (5.81 to 5.91) | 5 | 0 |
+| firefox 162 | 60min | scalar | 57.0 (56.5 to 57.2) | 42.8 (42.7 to 42.9) | 213 (211 to 213) | 6.35 (6.30 to 6.37) | 5 | 0 |
+| firefox 162 | 60min | simd | 37.5 (37.3 to 37.5) | 32.3 (32.3 to 32.3) | 134 (134 to 139) | 4.54 (4.52 to 4.55) | 5 | 0 |
+| safari 26 | 60min | js | 34.4 (34.3 to 34.4) | 40.5 (40.5 to 40.8) | 178 (175 to 180) | 4.91 (4.89 to 4.91) | 5 | 0 |
+| safari 26 | 60min | scalar | 59.6 (59.5 to 60.0) | 42.2 (41.9 to 42.3) | 213 (212 to 215) | 6.51 (6.51 to 6.54) | 5 | 0 |
+| safari 26 | 60min | simd | 35.3 (35.1 to 35.3) | 28.9 (28.9 to 28.9) | 162 (162 to 164) | 4.28 (4.27 to 4.33) | 5 | 0 |
+
 ## memory
 
 | Browser | File | Browser before, MB | Added at peak, MB | Added when settled, MB | Runs | Mac in use |

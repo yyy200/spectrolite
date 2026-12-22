@@ -28,6 +28,26 @@ Four hours was the longest file tried on the Mac.
 - The same Rust code without a browser takes 0.43 s for 10 minutes. Chrome takes 0.73 s, which includes moving the results to the page.
 - In Chrome, the format makes a small difference. Ten minutes take 0.67 to 0.76 s across the stereo files, and 0.55 s in mono.
 
+### WebAssembly or plain JavaScript
+
+Is WebAssembly worth it? To find out, the STFT and the zoom levels were also written in plain JavaScript, with the same steps as the Rust code, and put in the same app. The live site doesn't include that version.
+
+![STFT time in WebAssembly and in plain JavaScript](charts/js.svg)
+
+| 60-minute file | Chrome | Firefox | Safari |
+| --- | ---: | ---: | ---: |
+| STFT, Wasm with SIMD | 30.7 ms per minute | 32.3 ms per minute | 28.9 ms per minute |
+| STFT, Wasm without SIMD (scalar) | 43.2 ms per minute | 42.8 ms per minute | 42.2 ms per minute |
+| STFT, JavaScript | 57.7 ms per minute | 52.8 ms per minute | 40.5 ms per minute |
+| Whole file, all Wasm with SIMD | 4.10 s | 4.54 s | 4.28 s |
+| Whole file, JavaScript STFT | 5.85 s | 5.86 s | 4.91 s |
+
+- **Wasm with SIMD is the fastest in every browser.** The JavaScript STFT takes 1.9 times as long in Chrome, 1.6 times in Firefox and 1.4 times in Safari.
+- **Much of the gain comes from SIMD.** Without it, Wasm is still ahead in Chrome and Firefox, but in Safari JavaScript is about 4% faster.
+- **Only the STFT and zoom levels are compared.** Both versions decode the MP3 with the same Wasm decoder, so the whole-file times don't show how long an all-JavaScript app would take.
+- **The output is the same picture.** Over five files, about 1 value in 75,000 differs, and never by more than 1 step out of 255.
+- **The JavaScript was tuned, but it isn't the fastest possible.** In a quick test outside the browser, replacing the exact logarithm with a lookup table cut its STFT time by 30% to 40%. That wasn't used, because it changes the algorithm. The Rust code could use a table too, and that hasn't been tested.
+
 ### Memory
 
 ![Peak memory added by 1, 2, 3 and 4-hour files](charts/memory.svg)
@@ -88,7 +108,9 @@ Frame times while moving around a 60-minute file. The table shows the share of f
 | App | Production build of commit `565bf24` |
 | Files | Synthetic MP3s, 192 kbps, 44.1 kHz stereo, unless the name says otherwise |
 
-One of the 415 runs on the Mac, the first 4-hour one in Safari, began on battery power while the Mac was still in use. Its result was close to the other four, so it is kept.
+The JavaScript comparison has 90 more runs, all with the Mac idle and on mains power. It was stopped once and continued, and nine loads made while the Mac was in use were replaced.
+
+One of the other 415 runs on the Mac, the first 4-hour one in Safari, began on battery power while the Mac was still in use. Its result was close to the other four, so it is kept.
 
 Safari's memory tests were repeated the same evening. The first time, the script also counted WebKit processes that belonged to other apps. Those 20 runs were replaced, and [`run/memory.mjs`](run/memory.mjs) now counts only Safari's own.
 
@@ -125,7 +147,18 @@ The scripts test the production build in `web/dist` without changing it. A small
 | `node performance/run/suite.mjs reopen` | Memory after opening the 1-hour file five times | All |
 | `node performance/run/suite.mjs smoothness` | Frame times while panning, zooming, playing and loading | All |
 | `node performance/run/suite.mjs variety` | Load speed for other bitrates, sample rates, mono, and any MP3s in `performance/files/real/` | Chrome |
+| `node performance/run/suite.mjs js` | Load speed with the JavaScript STFT, next to both Wasm builds, for 10 and 60 minutes | All |
 | `node performance/run/suite.mjs native` | The same Rust code without a browser | None |
+
+The JavaScript comparison needs its decoder built first. The second command checks that both versions give the same output:
+
+```bash
+bash performance/js/build.sh
+```
+
+```bash
+node performance/js/check.mjs
+```
 
 - Run one command at a time, and leave the Mac alone while it runs.
 - A command stops after about 10 minutes, or the number given with `--minutes`. Run it again to continue.
@@ -170,8 +203,9 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 
 ## Method
 
-- **Repeats:** 10 runs for speed, variety and native, 5 for memory and smoothness. Each round covers every case in a new random order.
+- **Repeats:** 10 runs for speed, variety and native, 5 for memory, smoothness and the JavaScript comparison. Each round covers every case in a new random order.
 - **Fresh start:** each run opens a new browser. Chrome and Firefox get a new profile, and Safari uses its automation window.
+- **JavaScript comparison:** the test server swaps the app's Wasm module for [`js/core.js`](js/core.js), which has the same functions. The page, the worker and the MP3 decoder's Rust code stay the same. STFT time includes averaging the zoom levels, but not cutting them into tiles.
 - **First columns:** from picking the file to the start of the frame after the first columns were drawn.
 - **Memory:** macOS's physical footprint for all of the browser's processes, minus the same browser with sonogram open and no file. Readings take 0.1 to 0.25 s each, so a shorter spike can be missed.
 - **Smoothness:** the page sends itself scroll and zoom events at a fixed speed and records the time between animation frames. That covers sonogram's own work, but not trackpad or display delay.

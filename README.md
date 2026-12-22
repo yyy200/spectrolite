@@ -93,6 +93,7 @@ Measured on 21 and 22 December 2026 with a 60-minute MP3. Each time and memory f
 - **Smoothness:** panning, zooming and playback keep at least 97% of frames on time at 60 frames a second in every browser and on both phones.
 - **Memory:** this is the main limit. On the Mac, an hour adds 0.7 to 1.2 GB depending on the browser, and four hours add 2.1 to 2.5 GB.
 - **Long files on phones:** both iPhones loaded 3 hours. The 17 Pro Max failed at 4 hours and the iPhone 15 Pro at 6, most likely because they ran out of memory.
+- **WebAssembly or JavaScript:** the same STFT in plain JavaScript takes 1.4 to 1.9 times as long as the SIMD build, depending on the browser. In Safari, Wasm without SIMD is no faster than JavaScript. MP3 decoding hasn't been compared yet.
 - **SIMD:** the SIMD build finishes an hour of audio 28% to 38% sooner than the scalar one.
 
 **Test conditions:** Apple M5 Pro with 24 GB of memory, macOS 26.6.2, on mains power and otherwise not in use, and two iPhones with Safari 27.2. The file is synthetic audio at 192 kbps, 44.1 kHz stereo. Slower computers and Android phones have not been measured.
