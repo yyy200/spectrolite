@@ -28,9 +28,23 @@ const colormap = byId<HTMLSelectElement>('colormap');
 const logScale = document.querySelector<HTMLInputElement>('input[name=scale][value=log]')!;
 
 /** `?wasm=scalar` or `?wasm=simd` overrides the SIMD check, for benchmarks. */
-const requestedBuild = new URLSearchParams(location.search).get('wasm');
+const query = new URLSearchParams(location.search);
+const requestedBuild = query.get('wasm');
 const build: LoadRequest['build'] =
   requestedBuild === 'simd' || requestedBuild === 'scalar' ? requestedBuild : 'auto';
+
+/** `?backend=wasm` or `?backend=webgpu` picks one. Forcing a wasm build also means wasm. */
+let backend: LoadRequest['backend'] = 'wasm';
+let backendLabel: HTMLElement | undefined;
+if (import.meta.env.VITE_ENABLE_WEBGPU === 'true') {
+  const requested = query.get('backend');
+  if (requested === 'webgpu') backend = 'webgpu';
+  else if (requested !== 'wasm' && build === 'auto') backend = 'auto';
+  backendLabel = document.createElement('p');
+  backendLabel.id = 'backend';
+  backendLabel.title = 'What computes the spectrogram';
+  byId('name').after(backendLabel);
+}
 
 let file: File | undefined;
 /** Known once the worker has found the audio stream. */
@@ -135,6 +149,9 @@ const analysis = new Analysis({
     renderer?.addBlock(block);
     invalidate();
   },
+  backend({ name }) {
+    if (backendLabel) setText(backendLabel, name);
+  },
   progress({ bytesRead, totalBytes, estimatedSamples }) {
     loading = Math.floor((bytesRead / totalBytes) * 100);
     setLength(estimatedSamples);
@@ -173,8 +190,9 @@ function open(next: File): void {
   byId('name').textContent = file.name;
   document.title = `${file.name} | sonogram`;
   showMessage('Reading the file…');
+  if (backendLabel) backendLabel.textContent = '';
   player.load(file);
-  analysis.load(file, build);
+  analysis.load(file, { build, backend });
   updatePlayback();
   invalidate();
 }

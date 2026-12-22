@@ -1,6 +1,8 @@
 node_modules/
 /core/target/
 /web/dist/
+/web/dist-gpu/
+.env.local
 /web/src/wasm/
 /bench/*.mp3
 .DS_Store

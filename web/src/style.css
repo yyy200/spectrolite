@@ -91,6 +91,12 @@ header:has(#file:focus-visible) .button {
   white-space: nowrap;
 }
 
+#backend {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
 main {
   display: grid;
   flex: 1;

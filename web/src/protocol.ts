@@ -18,6 +18,8 @@ export interface LoadRequest {
   file: File;
   /** 'auto' checks for SIMD support. */
   build: 'auto' | WasmBuild;
+  /** 'auto' and 'webgpu' use WebGPU if the build has it and it works here. */
+  backend: 'auto' | 'wasm' | 'webgpu';
 }
 
 /** Sent once per block after it has been used. Keeps the worker from running far ahead. */
@@ -49,6 +51,13 @@ export interface BlockMessage {
   start: number;
   width: number;
   data: Uint8Array<ArrayBuffer>;
+}
+
+/** Which backend is in use. Only sent by builds with WebGPU. */
+export interface BackendMessage {
+  type: 'backend';
+  id: number;
+  name: BackendName;
 }
 
 export interface ProgressMessage {
@@ -87,6 +96,7 @@ export interface ErrorMessage {
 export type WorkerResponse =
   | OpenedMessage
   | BlockMessage
+  | BackendMessage
   | ProgressMessage
   | DoneMessage
   | ErrorMessage;

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && VITE_ENABLE_WEBGPU=false vite build",
+    "build:gpu": "tsc --noEmit && VITE_ENABLE_WEBGPU=true vite build --outDir dist-gpu",
     "preview": "vite preview"
   },
   "devDependencies": {

@@ -48,7 +48,31 @@ function readLayout(core: Core): Layout {
   return layout;
 }
 
-async function load({ id, file, build: requested }: LoadRequest): Promise<void> {
+async function openBackend(
+  core: Core,
+  build: WasmBuild,
+  requested: LoadRequest['backend'],
+): Promise<StftBackend> {
+  // Compared here so that a build without the flag drops the import and all WebGPU code.
+  if (import.meta.env.VITE_ENABLE_WEBGPU === 'true') {
+    if (requested !== 'wasm') {
+      const { WebGpuStftBackend } = await import('./webgpu');
+      const backend = new WebGpuStftBackend(core, build);
+      try {
+        await backend.init();
+        return backend;
+      } catch (error) {
+        backend.dispose();
+        console.info('sonogram: using wasm.', error);
+      }
+    }
+  }
+  const backend = new WasmStftBackend(core, build);
+  await backend.init();
+  return backend;
+}
+
+async function load({ id, file, build: requested, backend: wanted }: LoadRequest): Promise<void> {
   const began = performance.now();
   const build = requested === 'auto' ? ((await simd()) ? 'simd' : 'scalar') : requested;
   const core = await loadCore(build);
@@ -62,8 +86,7 @@ async function load({ id, file, build: requested }: LoadRequest): Promise<void> 
   let firstBlockMs = 0;
   let opened = false;
   try {
-    backend = new WasmStftBackend(core, build);
-    await backend.init();
+    backend = await openBackend(core, build, wanted);
     if (id !== currentId) return;
 
     let offset = 0;
@@ -90,6 +113,9 @@ async function load({ id, file, build: requested }: LoadRequest): Promise<void> 
       if (last) blocks = await backend.finish();
       stftMs += performance.now() - t1;
       if (id !== currentId) return;
+      if (import.meta.env.VITE_ENABLE_WEBGPU === 'true') {
+        post({ type: 'backend', id, name: backend.name });
+      }
       for (const block of blocks) {
         post({ type: 'block', id, ...block }, [block.data.buffer]);
         unacked += 1;

@@ -21,9 +21,9 @@ export class Analysis {
     });
   }
 
-  load(file: File, build: LoadRequest['build']): void {
+  load(file: File, options: Pick<LoadRequest, 'build' | 'backend'>): void {
     this.id += 1;
-    this.send({ type: 'load', id: this.id, file, build });
+    this.send({ type: 'load', id: this.id, file, ...options });
   }
 
   private send(request: WorkerRequest): void {
