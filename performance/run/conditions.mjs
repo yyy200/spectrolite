@@ -37,6 +37,9 @@ export function appVersion(dist = DIST) {
   };
 }
 
+/** Browsers draw nothing behind the lock screen, and macOS slows them down. */
+export const locked = () => /"IOConsoleLocked" = Yes/.test(run('ioreg', '-w0', '-n', 'Root', '-d1'));
+
 /** Read around every run. */
 export function state() {
   const idle = run('ioreg', '-c', 'IOHIDSystem', '-d', '4').match(/"HIDIdleTime" = (\d+)/)?.[1];

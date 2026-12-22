@@ -13,7 +13,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { BROWSERS, launch, versionOf } from './browsers.mjs';
-import { appVersion, machine, state } from './conditions.mjs';
+import { appVersion, locked, machine, state } from './conditions.mjs';
 import { pathOf, sha256 } from './files.mjs';
 import { peakDuring, settled } from './memory.mjs';
 import { DIST_GPU, FILES, RESULTS, ROOT, TRIAL } from './paths.mjs';
@@ -202,6 +202,7 @@ async function main() {
       '--manifest-path', `${ROOT}performance/native/Cargo.toml`,
     ], { stdio: 'inherit' });
   }
+  if (locked()) throw new Error('unlock the Mac first');
   const app = appVersion(plan.dist);
   if (app.modified && !trial) throw new Error('commit or undo changes to the app before measuring');
   const hashes = {};
@@ -282,6 +283,10 @@ async function main() {
       page = undefined;
     }
     if (stopping) break;
+    if (locked()) {
+      console.log('Stopping, because the Mac is locked. The last run is not saved.');
+      break;
+    }
     if (!record.error) left -= 1;
     record.after = state();
     record.seconds = Math.round((Date.now() - began) / 1000);
