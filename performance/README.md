@@ -127,7 +127,7 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 
    If macOS asks whether `node` may accept incoming connections, allow it.
 
-4. Open the address it prints in Safari on the phone and tap Start. Leave the phone alone until the page says that it is done.
+4. Open the address it prints in Safari on the phone. Safari warns that the connection is not private, because the Mac made its own certificate. Check that the address is the one the Mac printed, tap Show Details, then visit this website. Tap Start, and leave the phone alone until the page says that it is done.
 5. Do the same for the full run, without `--trial`. `--model "iPhone 16"` names a different phone.
 
    ```bash
@@ -136,6 +136,7 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 
 - Every result is saved at once. After Ctrl+C or a lost connection, run the same command and open the page again to continue.
 - If the page crashes, Safari normally reloads it and the test goes on. If Safari shows an error page instead, reload it yourself.
+- From iOS 27, Safari runs plain `http` pages [without its compiler](https://bugs.webkit.org/show_bug.cgi?id=324968), which made sonogram about 50 times slower than on the Mac. That is why the page uses `https`. It checks for this mode, and for Lockdown Mode, before it measures anything.
 - Anyone on the same network can open the page while the script runs. It only offers sonogram and the synthetic test files.
 
 `node performance/run/summary.mjs --iphone` prints the results as tables. The method below applies, with these differences:

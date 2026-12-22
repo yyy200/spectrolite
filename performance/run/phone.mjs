@@ -6,9 +6,9 @@
 //
 // It prints an address to open in Safari on the phone. The page there asks for one job at a time and
 // sends back the result, which is saved at once. Running the same command again continues.
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { appendFileSync, createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
+import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { parseArgs } from 'node:util';
 import { appVersion } from './conditions.mjs';
@@ -111,6 +111,26 @@ function localAddress() {
     .find(({ family, internal, address }) => family === 'IPv4' && !internal && !address.startsWith('169.254.'));
   if (!found) throw new Error('this Mac is not on Wi-Fi');
   return found.address;
+}
+
+/**
+ * From iOS 27, Safari runs plain http pages without its compiler, which makes sonogram about 50 times
+ * slower than on its real https site. So this makes a certificate for the Mac's address. Safari warns
+ * about it once, because nobody has vouched for it. It is kept, so that continuing needs no new one.
+ */
+function certificate(host) {
+  const folder = `${TRIAL}/tls`;
+  const [key, cert] = [`${folder}/${host}.key`, `${folder}/${host}.crt`];
+  mkdirSync(folder, { recursive: true });
+  const DAYS = 30;
+  if (!existsSync(cert) || Date.now() - statSync(cert).mtimeMs > (DAYS - 1) * 86_400_000) {
+    execFileSync('openssl', [
+      'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', String(DAYS),
+      '-subj', '/CN=sonogram performance test', '-addext', `subjectAltName=IP:${host}`,
+      '-addext', 'extendedKeyUsage=serverAuth', '-keyout', key, '-out', cert,
+    ], { stdio: 'ignore' });
+  }
+  return { key: readFileSync(key), cert: readFileSync(cert) };
 }
 
 async function readJson(request) {
@@ -285,8 +305,9 @@ async function main() {
 
   // Keeps the Mac awake until this script ends. The Mac's screen can turn off.
   spawn('caffeinate', ['-is', '-w', String(process.pid)], { stdio: 'ignore' }).unref();
+  const host = localAddress();
   const server = await serve({
-    host: localAddress(), port: Number(options.port), scripts: ['probe.js', 'phone.js'], worker: WORKER, handle,
+    host, tls: certificate(host), port: Number(options.port), scripts: ['probe.js', 'phone.js'], worker: WORKER, handle,
   });
   function finish() {
     server.close();
@@ -298,6 +319,7 @@ async function main() {
     process.exit();
   });
   console.log(`${total} jobs to do. On the phone, open this address in Safari:\n\n  ${server.url.replace('sonogram/', '')}\n`);
+  console.log('Safari will warn that the connection is not private. Tap Show Details, then visit this website.\n');
 }
 
 main().catch((error) => {

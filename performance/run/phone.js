@@ -5,6 +5,8 @@
   /** Low Power Mode limits Safari to 30 frames a second, which is 33 ms a frame. */
   const SLOW_FRAME_MS = 25;
   const REST_MS = 2000;
+  /** The loop below takes 40 ms in Safari on an M5 Pro, and 200 ms without the compiler. */
+  const SLOW_LOOP_MS = 130;
   const byId = (id) => document.getElementById(id);
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const build = new URLSearchParams(location.search).get('wasm');
@@ -166,10 +168,28 @@
     else open(next.build);
   }
 
+  /** Whether Safari compiles this page's code. Without that, the times would mean nothing. */
+  function compiles() {
+    let best = Infinity;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const began = performance.now();
+      let value = 1;
+      for (let i = 0; i < 10_000_000; i++) value = (value * 31 + i) | 0;
+      // Using the value stops the loop from being optimised away.
+      best = Math.min(best, performance.now() - began + (value === 0.5 ? 1 : 0));
+    }
+    return { ok: best < SLOW_LOOP_MS, ms: best };
+  }
+
   async function run() {
+    const speed = compiles();
+    if (!speed.ok) {
+      show(`Safari is running this page in its slow, protected mode, so nothing was measured. Check that the address starts with https and that Lockdown Mode is off. (${Math.round(speed.ms)} ms)`);
+      return;
+    }
     const idle = await __perf.idle();
     const middle = idle.sort((a, b) => a - b)[Math.floor(idle.length / 2)];
-    const environment = { ...__perf.environment(), screen: [screen.width, screen.height] };
+    const environment = { ...__perf.environment(), screen: [screen.width, screen.height], loopMs: speed.ms };
     const ask = () => send('next', { build, environment });
     let next = await ask();
     const audible = (reply) => reply.job?.parts.some(({ motion }) => motion === 'playback');

@@ -1,6 +1,7 @@
 // Serves the production build under /sonogram/, with the test scripts added to the page.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { createServer as createSecureServer } from 'node:https';
 import { extname, normalize } from 'node:path';
 import { DIST } from './paths.mjs';
 
@@ -14,6 +15,7 @@ const TYPES = {
 /**
  * `scripts` are files in this folder that run in the page before sonogram does. `worker` is code to
  * run first in sonogram's worker. `handle` gets every request, and returns true if it answered.
+ * With `tls`, a key and certificate, it uses https.
  */
 export async function serve({
   host = '127.0.0.1',
@@ -21,11 +23,12 @@ export async function serve({
   scripts = ['probe.js'],
   worker = '',
   handle,
+  tls,
 } = {}) {
   const added = new Map();
   for (const name of scripts) added.set(`/${name}`, await readFile(new URL(name, import.meta.url)));
   const tags = scripts.map((name) => `<script src="/${name}"></script>`).join('');
-  const server = createServer(async (request, response) => {
+  const answer = async (request, response) => {
     try {
       const { pathname } = new URL(request.url, 'http://localhost');
       if (await handle?.(request, response, pathname)) return;
@@ -45,13 +48,14 @@ export async function serve({
       if (!response.headersSent) response.writeHead(404);
       response.end();
     }
-  });
+  };
+  const server = tls ? createSecureServer(tls, answer) : createServer(answer);
   await new Promise((resolve, reject) => {
     server.on('error', reject);
     server.listen(port, host, resolve);
   });
   return {
-    url: `http://${host}:${server.address().port}/sonogram/`,
+    url: `${tls ? 'https' : 'http'}://${host}:${server.address().port}/sonogram/`,
     close() {
       server.closeAllConnections();
       server.close();
