@@ -74,21 +74,28 @@ npm run build        # wasm and static site into web/dist
 | `core/` | Rust crate `sonogram-core`: decoder, STFT, tile levels, wasm API |
 | `web/` | Vite and TypeScript frontend, no framework |
 | `scripts/` | Wasm build script and a test-signal generator |
+| `performance/` | Performance tests, their results and charts |
 
-## Timings
+## Performance
 
-Milliseconds per minute of audio, on an Apple M5 Pro with a 60-minute, 192 kbps, 44.1 kHz stereo MP3 of synthetic audio. Median of three runs of the production build.
+Measured on 21 December 2026 with a 60-minute MP3. Each figure is the median of 5 to 10 runs, except the frame rate, which pools 5 runs.
 
-| Browser | Build | Decode | STFT | Whole file |
-| --- | --- | ---: | ---: | ---: |
-| Chrome 159 | SIMD | 32.4 | 30.4 | 4.0 s |
-| Chrome 159 | scalar | 47.2 | 42.5 | 5.7 s |
-| Safari 26.6 | SIMD | 34.3 | 28.8 | 4.2 s |
-| Safari 26.6 | scalar | 59.1 | 41.9 | 6.4 s |
-| Firefox 162 | SIMD | 36.4 | 31.7 | 4.4 s |
-| Firefox 162 | scalar | 54.5 | 42.0 | 6.1 s |
+| | Chrome 159 | Firefox 162 | Safari 26.6 |
+| --- | ---: | ---: | ---: |
+| First columns on screen | 0.10 s | 0.15 s | 0.16 s |
+| Whole file done, SIMD build | 4.1 s | 4.5 s | 4.3 s |
+| Whole file done, scalar build | 5.8 s | 6.3 s | 6.5 s |
+| Peak memory added | 865 MB | 1,175 MB | 732 MB |
+| Frames on time at 60 fps, worst test | 100% | 100% | 97.6% |
 
-STFT time includes quantizing and building the coarser levels. The first block of columns is ready after about 0.1 s.
+- **Speed:** the first columns appear in under 0.2 s, and an hour of audio is done in under 5 s.
+- **Smoothness:** panning, zooming and playback keep at least 97% of frames on time at 60 frames a second in all three browsers.
+- **Memory:** this is the main limit. An hour adds 0.7 to 1.2 GB depending on the browser, and three hours add 1.6 to 1.9 GB.
+- **SIMD:** the SIMD build finishes an hour of audio 28% to 34% sooner than the scalar one.
+
+**Test conditions:** Apple M5 Pro with 24 GB of memory, macOS 26.6.2, on mains power and otherwise not in use. The file is synthetic audio at 192 kbps, 44.1 kHz stereo. Slower computers and phones have not been measured.
+
+The [performance folder](performance/README.md) has the charts, the raw data, the method and the scripts to repeat the tests.
 
 To measure your own files, open the browser console: timings are logged after each load. Add `?wasm=scalar` or `?wasm=simd` to the address to force a build.
 

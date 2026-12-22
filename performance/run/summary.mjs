@@ -1,34 +1,28 @@
 // Prints the saved results as Markdown tables: node performance/run/summary.mjs [--trial]
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { RESULTS, TRIAL } from './paths.mjs';
+import { added, at, median, readRuns } from './results.mjs';
 
 const folder = process.argv.includes('--trial') ? TRIAL : RESULTS;
 /** One frame at 60 fps, with a tenth to spare for timer rounding. */
 const ON_TIME_MS = (1000 / 60) * 1.1;
 const STALL_MS = 50;
 
-const at = (values, share) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const place = (sorted.length - 1) * share;
-  const low = Math.floor(place);
-  return sorted[low] + (sorted[Math.ceil(place)] - sorted[low]) * (place - low);
-};
-const median = (values) => at(values, 0.5);
 /** Median, with the range of the middle half of the runs. */
 const spread = (values, digits = 1) =>
   `${median(values).toFixed(digits)} (${at(values, 0.25).toFixed(digits)} to ${at(values, 0.75).toFixed(digits)})`;
 
 const load = (runs) => {
   const per = (key) => runs.map(({ result: { timings } }) => timings[key] / timings.minutes);
-  const has = (key) => runs.every(({ result }) => result[key] !== undefined);
+  // A short file can finish loading before the browser draws a frame, which leaves no time to report.
+  const frames = runs.map(({ result }) => result.firstFrameMs).filter((ms) => ms !== undefined);
   return {
     'Decode, ms per minute': spread(per('decodeMs')),
     'STFT, ms per minute': spread(per('stftMs')),
-    'First columns, ms': has('firstFrameMs') ? spread(runs.map((r) => r.result.firstFrameMs), 0) : '',
+    'First columns, ms': frames.length > runs.length / 2 ? spread(frames, 0) : '',
     'Whole file, s': spread(runs.map((r) => r.result.timings.totalMs / 1000), 2),
   };
 };
-const added = (reading, run) => reading.total - run.result.baseline.total;
 const COLUMNS = {
   speed: load,
   variety: load,
@@ -62,7 +56,7 @@ const files = existsSync(folder) ? readdirSync(folder).filter((name) => name.end
 if (!files.length) console.log('No results yet.');
 for (const name of files.sort()) {
   const test = name.replace('.jsonl', '');
-  const runs = readFileSync(`${folder}/${name}`, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const runs = readRuns(folder, test);
   const groups = new Map();
   for (const run of runs) {
     if (run.error) continue;

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Memory after opening the 60-minute file five times. MB added a few seconds after each load. Median of 5 runs.">
+<rect width="760" height="400" rx="8" fill="#ffffff"/>
+<text x="24" y="32" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Memory after opening the 60-minute file five times</text>
+<text x="24" y="52" font-size="12" fill="#666666" text-anchor="start" font-weight="400">MB added a few seconds after each load. Median of 5 runs.</text>
+<rect x="24" y="67" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="40" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Chrome 159</text>
+<rect x="136" y="67" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="152" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Firefox 162</text>
+<rect x="248" y="67" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="264" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Safari 26.6</text>
+<path d="M76 360H736" stroke="#e4e4e4"/>
+<text x="68" y="364" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<path d="M76 296H736" stroke="#e4e4e4"/>
+<text x="68" y="300" font-size="12" fill="#666666" text-anchor="end" font-weight="400">300</text>
+<path d="M76 232H736" stroke="#e4e4e4"/>
+<text x="68" y="236" font-size="12" fill="#666666" text-anchor="end" font-weight="400">600</text>
+<path d="M76 168H736" stroke="#e4e4e4"/>
+<text x="68" y="172" font-size="12" fill="#666666" text-anchor="end" font-weight="400">900</text>
+<path d="M76 104H736" stroke="#e4e4e4"/>
+<text x="68" y="108" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1,200 MB</text>
+<path d="M116 209.82296223958335L261 175.76606119791666L406 202.8993896484375L551 216.40373372395834L696 214.49372395833333" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="209.82296223958335" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="261" cy="175.76606119791666" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="406" cy="202.8993896484375" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551" cy="216.40373372395834" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="696" cy="214.49372395833333" r="4.5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="706" y="218.49372395833333" font-size="12" fill="#191919" text-anchor="start" font-weight="400">682</text>
+<path d="M116 160.479765625L261 143.45304036458333L406 193.81253255208333L551 211.42283040364583L696 155.60612467447916" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="160.479765625" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="261" cy="143.45304036458333" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="406" cy="193.81253255208333" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551" cy="211.42283040364583" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="696" cy="155.60612467447916" r="4.5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="706" y="159.60612467447916" font-size="12" fill="#191919" text-anchor="start" font-weight="400">958</text>
+<path d="M116 219.0197705078125L261 237.5797802734375L406 232.61642252604167L551 242.55328450520835L696 240.839951171875" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="116" cy="219.0197705078125" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="261" cy="237.5797802734375" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="406" cy="232.61642252604167" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="551" cy="242.55328450520835" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<circle cx="696" cy="240.839951171875" r="4.5" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="706" y="244.839951171875" font-size="12" fill="#191919" text-anchor="start" font-weight="400">559</text>
+<text x="116" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">File 1</text>
+<text x="261" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">File 2</text>
+<text x="406" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">File 3</text>
+<text x="551" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">File 4</text>
+<text x="696" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">File 5</text>
+</svg>

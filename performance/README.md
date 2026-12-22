@@ -1,8 +1,78 @@
 # Performance tests
 
-Scripts that measure sonogram on a Mac. There are no results yet.
+How fast sonogram is, how much memory it uses and how smoothly it moves, measured in Chrome, Firefox and Safari on one Mac on 21 December 2026. The raw data and the scripts that produced it are in this folder.
 
-They test the production build in `web/dist` without changing it. A small script, [`run/probe.js`](run/probe.js), is added to the page to record times from outside the app. The suite needs Node 22 or later, `lame`, and the tools from the [main README](../README.md#run-and-build). It adds no packages.
+## Results
+
+All 400 runs finished, and the Mac was not in use during any of them. Figures are medians for the default SIMD build unless noted. The [full tables](results/mac/README.md) add the spread and every case.
+
+| 60-minute file | Chrome 159 | Firefox 162 | Safari 26.6 | Target |
+| --- | ---: | ---: | ---: | ---: |
+| First columns on screen | 0.10 s | 0.15 s | 0.16 s | about 2 s |
+| Whole file done | 4.1 s | 4.5 s | 4.3 s | none |
+| Peak memory added | 865 MB | 1,175 MB | 732 MB | about 1,000 MB |
+| Frames on time at 60 fps, worst test | 100% | 100% | 97.6% | 95% |
+
+### Speed
+
+![Time to load a 60-minute MP3 with the SIMD and scalar builds](charts/speed.svg)
+
+- The first columns appear in 0.10 to 0.16 s for both 10 and 60 minutes, so a longer file doesn't delay them.
+- The SIMD build finishes a 60-minute file 28% to 34% sooner than the scalar one.
+- Decoding takes slightly more time than the STFT in every browser.
+- The same Rust code without a browser takes 0.43 s for 10 minutes. Chrome takes 0.73 s, which includes moving the results to the page.
+- In Chrome, the format makes a small difference. Ten minutes take 0.67 to 0.76 s across the stereo files, and 0.55 s in mono.
+
+### Memory
+
+![Peak memory added by 1, 2 and 3-hour files](charts/memory.svg)
+
+- Firefox is over the 1-hour target by about 18%. Chrome and Safari are under it.
+- A 3-hour file loads in all three browsers, but adds 1.6 to 1.9 GB. That could be too much for a computer or phone with little memory.
+- The spectrogram's textures account for much of this: by calculation, about 430 MB for each hour.
+
+![Memory after opening the 60-minute file five times](charts/reopen.svg)
+
+- Memory doesn't keep climbing when files are opened one after another. Firefox's goes up and down, and stays within about 80 MB of its first file at the highest.
+
+### Smoothness
+
+Frame times while moving around a 60-minute file. The table shows the share of frames that took no longer than one 60 fps frame, with 10% to spare.
+
+| Motion | Chrome | Firefox | Safari |
+| --- | ---: | ---: | ---: |
+| Pan | 100.0% | 100.0% | 98.5% |
+| Pan, log scale | 100.0% | 100.0% | 98.1% |
+| Zoom | 100.0% | 100.0% | 99.0% |
+| Zoom, log scale | 100.0% | 100.0% | 98.7% |
+| Playback | 100.0% | 100.0% | 97.6% |
+| Pan while loading | 100.0% | 100.0% | 99.4% |
+
+- No frame took longer than 50 ms. The longest was 40 ms, in Safari.
+- Chrome and Firefox drew about 120 frames a second, and Safari about 60, even when nothing was moving. Safari's rate is therefore its own limit and not sonogram's.
+- The lowest single run was 95.4%, during playback in Safari.
+
+### What these results don't cover
+
+- **One Mac:** a fast one. Slower computers and phones will take longer and may run out of memory.
+- **Synthetic audio:** real recordings may decode at a different speed.
+- **Input and display delay:** see [Method](#method).
+
+## Test conditions
+
+| | |
+| --- | --- |
+| Mac | Apple M5 Pro, 15 CPU cores, 24 GB, model Mac17,9 |
+| System | macOS 26.6.2, on mains power, no thermal warnings |
+| Browsers | Chrome 159.0.8154.113, Firefox 162.0.1, Safari 26.6.2, in visible 1440 × 900 windows on the built-in display |
+| App | Production build of commit `565bf24` |
+| Files | Synthetic MP3s, 192 kbps, 44.1 kHz stereo, unless the name says otherwise |
+
+Safari's memory tests were repeated the same evening. The first time, the script also counted WebKit processes that belonged to other apps. Those 20 runs were replaced, and [`run/memory.mjs`](run/memory.mjs) now counts only Safari's own.
+
+## The scripts
+
+The scripts test the production build in `web/dist` without changing it. A small script, [`run/probe.js`](run/probe.js), is added to the page to record times from outside the app. The suite needs Node 22 or later, `lame`, and the tools from the [main README](../README.md#run-and-build). It adds no packages.
 
 ## Before measuring
 
@@ -41,7 +111,7 @@ They test the production build in `web/dist` without changing it. A small script
 - `--browser chrome,firefox` limits the browsers.
 - `--trial` does one run of each on short files and saves it apart from real results.
 
-`node performance/run/summary.mjs` prints the results as tables.
+`node performance/run/summary.mjs` prints the results as tables, and `node performance/run/charts.mjs` redraws the charts.
 
 ## Method
 

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Peak memory added by a file. MB above the same browser with sonogram open and no file. Median of 5 runs. Dashed line: target for 1 hour.">
+<rect width="760" height="400" rx="8" fill="#ffffff"/>
+<text x="24" y="32" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Peak memory added by a file</text>
+<text x="24" y="52" font-size="12" fill="#666666" text-anchor="start" font-weight="400">MB above the same browser with sonogram open and no file. Median of 5 runs. Dashed line: target for 1 hour.</text>
+<rect x="24" y="67" width="10" height="10" rx="2" fill="#257de0"/>
+<text x="40" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Chrome 159</text>
+<rect x="136" y="67" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="152" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Firefox 162</text>
+<rect x="248" y="67" width="10" height="10" rx="2" fill="#00b894"/>
+<text x="264" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Safari 26.6</text>
+<path d="M76 360H736" stroke="#e4e4e4"/>
+<text x="68" y="364" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0</text>
+<path d="M76 296H736" stroke="#e4e4e4"/>
+<text x="68" y="300" font-size="12" fill="#666666" text-anchor="end" font-weight="400">500</text>
+<path d="M76 232H736" stroke="#e4e4e4"/>
+<text x="68" y="236" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1,000</text>
+<path d="M76 168H736" stroke="#e4e4e4"/>
+<text x="68" y="172" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1,500</text>
+<path d="M76 104H736" stroke="#e4e4e4"/>
+<text x="68" y="108" font-size="12" fill="#666666" text-anchor="end" font-weight="400">2,000 MB</text>
+<path d="M128 360V253.31978320312498q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M174 360V213.5437744140625q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M220 360V270.3098681640625q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<path d="M76 232h220" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g stroke="#ffffff" stroke-width="4" paint-order="stroke">
+<text x="140" y="243.31978320312498" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">865</text>
+<text x="186" y="203.5437744140625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,175</text>
+<text x="232" y="260.3098681640625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">732</text>
+</g>
+<text x="186" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1 hour</text>
+<path d="M348 360V189.43973046875q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M394 360V168.5278212890625q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M440 360V217.45375390625q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<g stroke="#ffffff" stroke-width="4" paint-order="stroke">
+<text x="360" y="179.43973046875" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,364</text>
+<text x="406" y="158.5278212890625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,527</text>
+<text x="452" y="207.45375390625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,145</text>
+</g>
+<text x="406" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">2 hours</text>
+<path d="M568 360V126.20968652343751q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M614 360V121.2937802734375q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M660 360V156.2636630859375q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<g stroke="#ffffff" stroke-width="4" paint-order="stroke">
+<text x="580" y="116.20968652343751" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,858</text>
+<text x="626" y="111.2937802734375" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,896</text>
+<text x="672" y="146.2636630859375" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,623</text>
+</g>
+<text x="626" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3 hours</text>
+</svg>
