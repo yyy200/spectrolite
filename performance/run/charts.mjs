@@ -1,6 +1,6 @@
 // Draws the charts in performance/charts/ from the saved results: node performance/run/charts.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { RESULTS, ROOT } from './paths.mjs';
+import { IPHONE, RESULTS, ROOT } from './paths.mjs';
 import { added, median, readRuns } from './results.mjs';
 
 const WIDTH = 760;
@@ -12,6 +12,7 @@ const GRID = '#e4e4e4';
 const COLORS = ['#257de0', '#f47230', '#00b894'];
 const NAMES = { chrome: 'Chrome 159', firefox: 'Firefox 162', safari: 'Safari 26.6' };
 const BROWSERS = Object.keys(NAMES);
+const PHONES = ['iPhone 17 Pro Max', 'iPhone 15'];
 
 const number = (value, digits = 0) =>
   value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -84,19 +85,23 @@ const lines = ({ rows, labels, ...options }) =>
 const pick = (runs, match, value) =>
   median(runs.filter((run) => !run.error && Object.keys(match).every((key) => run[key] === match[key])).map(value));
 const speed = readRuns(RESULTS, 'speed');
+const phoneSpeed = readRuns(IPHONE, 'speed');
 const memory = readRuns(RESULTS, 'memory');
 const reopen = readRuns(RESULTS, 'reopen');
 
 const charts = {
   speed: columns({
     title: 'Time to load a 60-minute MP3',
-    subtitle: 'Seconds from the start of decoding to the last column. Median of 10 runs.',
+    subtitle: 'Seconds from the start of decoding to the last column. Median of 10 runs on the Mac and 5 on each phone.',
     series: ['SIMD build', 'Scalar build'],
-    max: 8, step: 2, unit: 's', digits: 1,
-    groups: BROWSERS.map((browser) => ({
-      label: NAMES[browser],
+    max: 10, step: 2, unit: 's', digits: 1,
+    groups: [
+      ...BROWSERS.map((browser) => [NAMES[browser], speed.filter((run) => run.browser === browser)]),
+      ...PHONES.map((phone) => [phone, phoneSpeed.filter((run) => run.machine.model === phone)]),
+    ].map(([label, runs]) => ({
+      label,
       values: ['simd', 'scalar'].map((build) =>
-        pick(speed, { browser, build, file: '60min' }, (run) => run.result.timings.totalMs / 1000),
+        pick(runs, { build, file: '60min' }, (run) => run.result.timings.totalMs / 1000),
       ),
     })),
   }),
@@ -104,8 +109,8 @@ const charts = {
     title: 'Peak memory added by a file',
     subtitle: 'MB above the same browser with sonogram open and no file. Median of 5 runs. Dashed line: target for 1 hour.',
     series: Object.values(NAMES),
-    max: 2000, step: 500, unit: 'MB',
-    groups: [['60min', '1 hour', 1000], ['120min', '2 hours'], ['180min', '3 hours']].map(([file, label, limit]) => ({
+    max: 3000, step: 500, unit: 'MB',
+    groups: [['60min', '1 hour', 1000], ['120min', '2 hours'], ['180min', '3 hours'], ['240min', '4 hours']].map(([file, label, limit]) => ({
       label,
       limit,
       values: BROWSERS.map((browser) =>

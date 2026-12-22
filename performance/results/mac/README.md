@@ -17,6 +17,9 @@ The first-columns time is blank where most runs have none: Safari often finishes
 | chrome 159 | 180min | 310 (309 to 310) | 1858 (1852 to 1861) | 1779 (1777 to 1803) | 5 | 0 |
 | firefox 162 | 180min | 889 (882 to 895) | 1896 (1840 to 2100) | 1617 (1589 to 1630) | 5 | 0 |
 | safari 26 | 180min | 335 (333 to 391) | 1623 (1612 to 1626) | 1551 (1512 to 1554) | 5 | 0 |
+| chrome 159 | 240min | 305 (305 to 307) | 2367 (2358 to 2386) | 2170 (2165 to 2174) | 5 | 0 |
+| firefox 162 | 240min | 843 (841 to 854) | 2507 (2455 to 2528) | 2171 (2138 to 2289) | 5 | 0 |
+| safari 26 | 240min | 323 (321 to 332) | 2104 (2099 to 2106) | 1998 (1987 to 2031) | 5 | 1 |
 
 ## native
 

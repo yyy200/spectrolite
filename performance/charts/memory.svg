@@ -10,40 +10,53 @@
 <text x="264" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Safari 26.6</text>
 <path d="M76 360H736" stroke="#e4e4e4"/>
 <text x="68" y="364" font-size="12" fill="#666666" text-anchor="end" font-weight="400">0</text>
-<path d="M76 296H736" stroke="#e4e4e4"/>
-<text x="68" y="300" font-size="12" fill="#666666" text-anchor="end" font-weight="400">500</text>
+<path d="M76 317.3333333333333H736" stroke="#e4e4e4"/>
+<text x="68" y="321.3333333333333" font-size="12" fill="#666666" text-anchor="end" font-weight="400">500</text>
+<path d="M76 274.6666666666667H736" stroke="#e4e4e4"/>
+<text x="68" y="278.6666666666667" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1,000</text>
 <path d="M76 232H736" stroke="#e4e4e4"/>
-<text x="68" y="236" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1,000</text>
-<path d="M76 168H736" stroke="#e4e4e4"/>
-<text x="68" y="172" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1,500</text>
+<text x="68" y="236" font-size="12" fill="#666666" text-anchor="end" font-weight="400">1,500</text>
+<path d="M76 189.33333333333334H736" stroke="#e4e4e4"/>
+<text x="68" y="193.33333333333334" font-size="12" fill="#666666" text-anchor="end" font-weight="400">2,000</text>
+<path d="M76 146.66666666666666H736" stroke="#e4e4e4"/>
+<text x="68" y="150.66666666666666" font-size="12" fill="#666666" text-anchor="end" font-weight="400">2,500</text>
 <path d="M76 104H736" stroke="#e4e4e4"/>
-<text x="68" y="108" font-size="12" fill="#666666" text-anchor="end" font-weight="400">2,000 MB</text>
-<path d="M128 360V253.31978320312498q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
-<path d="M174 360V213.5437744140625q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
-<path d="M220 360V270.3098681640625q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
-<path d="M76 232h220" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="68" y="108" font-size="12" fill="#666666" text-anchor="end" font-weight="400">3,000 MB</text>
+<path d="M100.5 360V290.2131888020833q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M146.5 360V263.695849609375q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M192.5 360V301.539912109375q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<path d="M76 274.6666666666667h165" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
 <g stroke="#ffffff" stroke-width="4" paint-order="stroke">
-<text x="140" y="243.31978320312498" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">865</text>
-<text x="186" y="203.5437744140625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,175</text>
-<text x="232" y="260.3098681640625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">732</text>
+<text x="112.5" y="280.2131888020833" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">865</text>
+<text x="158.5" y="253.695849609375" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,175</text>
+<text x="204.5" y="291.539912109375" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">732</text>
 </g>
-<text x="186" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1 hour</text>
-<path d="M348 360V189.43973046875q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
-<path d="M394 360V168.5278212890625q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
-<path d="M440 360V217.45375390625q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<text x="158.5" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1 hour</text>
+<path d="M265.5 360V247.62648697916666q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M311.5 360V233.68521419270834q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M357.5 360V266.30250260416665q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
 <g stroke="#ffffff" stroke-width="4" paint-order="stroke">
-<text x="360" y="179.43973046875" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,364</text>
-<text x="406" y="158.5278212890625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,527</text>
-<text x="452" y="207.45375390625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,145</text>
+<text x="277.5" y="237.62648697916666" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,364</text>
+<text x="323.5" y="223.68521419270834" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,527</text>
+<text x="369.5" y="256.30250260416665" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,145</text>
 </g>
-<text x="406" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">2 hours</text>
-<path d="M568 360V126.20968652343751q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
-<path d="M614 360V121.2937802734375q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
-<path d="M660 360V156.2636630859375q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<text x="323.5" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">2 hours</text>
+<path d="M430.5 360V205.47312434895832q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M476.5 360V202.195853515625q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M522.5 360V225.50910872395832q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
 <g stroke="#ffffff" stroke-width="4" paint-order="stroke">
-<text x="580" y="116.20968652343751" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,858</text>
-<text x="626" y="111.2937802734375" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,896</text>
-<text x="672" y="146.2636630859375" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,623</text>
+<text x="442.5" y="195.47312434895832" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,858</text>
+<text x="488.5" y="192.195853515625" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,896</text>
+<text x="534.5" y="215.50910872395832" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">1,623</text>
 </g>
-<text x="626" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3 hours</text>
+<text x="488.5" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">3 hours</text>
+<path d="M595.5 360V162.03299348958333q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M641.5 360V150.07311458333334q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M687.5 360V184.491705078125q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<g stroke="#ffffff" stroke-width="4" paint-order="stroke">
+<text x="607.5" y="152.03299348958333" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">2,367</text>
+<text x="653.5" y="140.07311458333334" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">2,507</text>
+<text x="699.5" y="174.491705078125" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">2,104</text>
+</g>
+<text x="653.5" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">4 hours</text>
 </svg>

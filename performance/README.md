@@ -1,34 +1,39 @@
 # Performance tests
 
-How fast sonogram is, how much memory it uses and how smoothly it moves, measured in Chrome, Firefox and Safari on one Mac on 21 December 2026. The raw data and the scripts that produced it are in this folder.
+How fast sonogram is, how much memory it uses and how smoothly it moves, measured on 21 and 22 December 2026 in Chrome, Firefox and Safari on one Mac, and in Safari on two iPhones. The raw data and the scripts that produced it are in this folder.
 
 ## Results
 
-All 400 runs finished, and the Mac was not in use during any of them. Figures are medians for the default SIMD build unless noted. The [full tables](results/mac/README.md) add the spread and every case.
+Every run on the Mac finished. On the phones, only the longest files failed. Figures are medians for the default SIMD build unless noted. The full tables for the [Mac](results/mac/README.md) and the [iPhones](results/iphone/README.md) add the spread and every case.
 
-| 60-minute file | Chrome 159 | Firefox 162 | Safari 26.6 | Target |
-| --- | ---: | ---: | ---: | ---: |
-| First columns on screen | 0.10 s | 0.15 s | 0.16 s | about 2 s |
-| Whole file done | 4.1 s | 4.5 s | 4.3 s | none |
-| Peak memory added | 865 MB | 1,175 MB | 732 MB | about 1,000 MB |
-| Frames on time at 60 fps, worst test | 100% | 100% | 97.6% | 95% |
+| 60-minute file | Mac, Chrome 159 | Mac, Firefox 162 | Mac, Safari 26.6 | iPhone 17 Pro Max | iPhone 15 | Target |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First columns on screen | 0.10 s | 0.15 s | 0.16 s | 0.20 s | 0.20 s | about 2 s |
+| Whole file done | 4.1 s | 4.5 s | 4.3 s | 5.1 s | 5.7 s | none |
+| Peak memory added | 865 MB | 1,175 MB | 732 MB | not measured | not measured | about 1,000 MB |
+| Frames on time at 60 fps, worst test | 100% | 100% | 97.6% | 97.7% | 99.7% | 95% |
+| Longest file that loaded | 4 hours | 4 hours | 4 hours | 3 hours | 4 hours | none |
+
+Four hours was the longest file tried on the Mac.
 
 ### Speed
 
 ![Time to load a 60-minute MP3 with the SIMD and scalar builds](charts/speed.svg)
 
-- The first columns appear in 0.10 to 0.16 s for both 10 and 60 minutes, so a longer file doesn't delay them.
-- The SIMD build finishes a 60-minute file 28% to 34% sooner than the scalar one.
+- On the Mac, the first columns appear in 0.10 to 0.16 s for both 10 and 60 minutes, so a longer file doesn't delay them. The phones take 0.20 to 0.26 s.
+- Compared with Safari on the Mac, a 60-minute file takes 20% longer on the iPhone 17 Pro Max and 33% longer on the iPhone 15.
+- The SIMD build finishes a 60-minute file 28% to 38% sooner than the scalar one.
+- The iPhone 15 slowed down at times in the second half of its run, by up to about a third. Heat is a likely reason, but a web page can't check that.
 - Decoding takes slightly more time than the STFT in every browser.
 - The same Rust code without a browser takes 0.43 s for 10 minutes. Chrome takes 0.73 s, which includes moving the results to the page.
 - In Chrome, the format makes a small difference. Ten minutes take 0.67 to 0.76 s across the stereo files, and 0.55 s in mono.
 
 ### Memory
 
-![Peak memory added by 1, 2 and 3-hour files](charts/memory.svg)
+![Peak memory added by 1, 2, 3 and 4-hour files](charts/memory.svg)
 
 - Firefox is over the 1-hour target by about 18%. Chrome and Safari are under it.
-- A 3-hour file loads in all three browsers, but adds 1.6 to 1.9 GB. That could be too much for a computer or phone with little memory.
+- A 4-hour file loads in all three browsers on the Mac, but adds 2.1 to 2.5 GB. Each hour after the first adds roughly 350 to 600 MB.
 - The spectrogram's textures account for much of this: by calculation, about 430 MB for each hour.
 
 ![Memory after opening the 60-minute file five times](charts/reopen.svg)
@@ -39,22 +44,36 @@ All 400 runs finished, and the Mac was not in use during any of them. Figures ar
 
 Frame times while moving around a 60-minute file. The table shows the share of frames that took no longer than one 60 fps frame, with 10% to spare.
 
-| Motion | Chrome | Firefox | Safari |
-| --- | ---: | ---: | ---: |
-| Pan | 100.0% | 100.0% | 98.5% |
-| Pan, log scale | 100.0% | 100.0% | 98.1% |
-| Zoom | 100.0% | 100.0% | 99.0% |
-| Zoom, log scale | 100.0% | 100.0% | 98.7% |
-| Playback | 100.0% | 100.0% | 97.6% |
-| Pan while loading | 100.0% | 100.0% | 99.4% |
+| Motion | Mac, Chrome | Mac, Firefox | Mac, Safari | iPhone 17 Pro Max | iPhone 15 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pan | 100.0% | 100.0% | 98.5% | 100.0% | 99.9% |
+| Pan, log scale | 100.0% | 100.0% | 98.1% | 99.7% | 99.8% |
+| Zoom | 100.0% | 100.0% | 99.0% | 100.0% | 99.8% |
+| Zoom, log scale | 100.0% | 100.0% | 98.7% | 99.9% | 99.9% |
+| Playback | 100.0% | 100.0% | 97.6% | 99.6% | 99.7% |
+| Pan while loading | 100.0% | 100.0% | 99.4% | 97.7% | 99.8% |
 
-- No frame took longer than 50 ms. The longest was 40 ms, in Safari.
-- Chrome and Firefox drew about 120 frames a second, and Safari about 60, even when nothing was moving. Safari's rate is therefore its own limit and not sonogram's.
-- The lowest single run was 95.4%, during playback in Safari.
+- No frame on the Mac took longer than 50 ms. The longest was 40 ms, in Safari.
+- On the phones, one frame out of about 27,000 took longer than 50 ms: 76 ms, during playback on the iPhone 15.
+- Chrome and Firefox drew about 120 frames a second, and Safari about 60 on the Mac and both phones, even when nothing was moving. Safari's rate is therefore its own limit and not sonogram's.
+- The lowest single run on the Mac was 95.4%, during playback in Safari.
+
+### Longest file on a phone
+
+| File | iPhone 17 Pro Max | iPhone 15 |
+| --- | --- | --- |
+| 2 hours | loaded | loaded |
+| 3 hours | loaded | loaded |
+| 4 hours | failed twice | loaded |
+| 6 hours | not tried | failed twice |
+
+- A failure means that the page crashed or was reloaded partway. Running out of memory is the likely cause, but Safari doesn't say.
+- It is surprising that the iPhone 15 loaded the longer file, because the 17 Pro Max has twice the memory. These tests don't explain it. Each length that loaded was only tried once, so treat 3 hours as the safe limit.
 
 ### What these results don't cover
 
-- **One Mac:** a fast one. Slower computers and phones will take longer and may run out of memory.
+- **Other devices:** only one fast Mac and two iPhones were tested, and no Android phones. Slower ones will take longer and may run out of memory.
+- **Memory on phones:** a web page can't read it.
 - **Synthetic audio:** real recordings may decode at a different speed.
 - **Input and display delay:** see [Method](#method).
 
@@ -63,10 +82,13 @@ Frame times while moving around a 60-minute file. The table shows the share of f
 | | |
 | --- | --- |
 | Mac | Apple M5 Pro, 15 CPU cores, 24 GB, model Mac17,9 |
-| System | macOS 26.6.2, on mains power, no thermal warnings |
+| System | macOS 26.6.2, on mains power except where noted below, no thermal warnings |
 | Browsers | Chrome 159.0.8154.113, Firefox 162.0.1, Safari 26.6.2, in visible 1440 × 900 windows on the built-in display |
+| Phones | iPhone 17 Pro Max and iPhone 15, Safari 27.2, over Wi-Fi from the Mac |
 | App | Production build of commit `565bf24` |
 | Files | Synthetic MP3s, 192 kbps, 44.1 kHz stereo, unless the name says otherwise |
+
+One of the 415 runs on the Mac, the first 4-hour one in Safari, began on battery power while the Mac was still in use. Its result was close to the other four, so it is kept.
 
 Safari's memory tests were repeated the same evening. The first time, the script also counted WebKit processes that belonged to other apps. Those 20 runs were replaced, and [`run/memory.mjs`](run/memory.mjs) now counts only Safari's own.
 
@@ -115,7 +137,7 @@ The scripts test the production build in `web/dist` without changing it. A small
 
 ## Running on an iPhone
 
-The Mac serves a test page over Wi-Fi, and the page works through the jobs by itself and sends each result back. There is nothing to install on the phone. It has not been run on a phone yet, so there are no results.
+The Mac serves a test page over Wi-Fi, and the page works through the jobs by itself and sends each result back. There is nothing to install on the phone.
 
 1. Connect the phone and the Mac to the same Wi-Fi network. Guest and campus networks often stop devices from reaching each other.
 2. On the phone, turn off Low Power Mode, set Settings > Display & Brightness > Auto-Lock to Never, plug it in, and turn the volume down. Close other apps.
@@ -136,7 +158,7 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 
 - Every result is saved at once. After Ctrl+C or a lost connection, run the same command and open the page again to continue.
 - If the page crashes, Safari normally reloads it and the test goes on. If Safari shows an error page instead, reload it yourself.
-- From iOS 27, Safari runs plain `http` pages [without its compiler](https://bugs.webkit.org/show_bug.cgi?id=324968), which made sonogram about 50 times slower than on the Mac. That is why the page uses `https`. It checks for this mode, and for Lockdown Mode, before it measures anything.
+- From iOS 27, Safari runs plain `http` pages [without its compiler](https://bugs.webkit.org/show_bug.cgi?id=324968), which made a 10-minute file take 42.5 s on the iPhone 15 instead of 1.5 s. That is why the page uses `https`. It checks for this mode, and for Lockdown Mode, before it measures anything.
 - Anyone on the same network can open the page while the script runs. It only offers sonogram and the synthetic test files.
 
 `node performance/run/summary.mjs --iphone` prints the results as tables. The method below applies, with these differences:
