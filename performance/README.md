@@ -76,7 +76,7 @@ The scripts test the production build in `web/dist` without changing it. A small
 
 ## Before measuring
 
-1. Build the app and the test files. The files take about 570 MB and are not in git.
+1. Build the app and the test files. The files take about 1.4 GB and are not in git. The 4 and 6-hour ones are only for the iPhone.
 
    ```bash
    npm run build
@@ -112,6 +112,38 @@ The scripts test the production build in `web/dist` without changing it. A small
 - `--trial` does one run of each on short files and saves it apart from real results.
 
 `node performance/run/summary.mjs` prints the results as tables, and `node performance/run/charts.mjs` redraws the charts.
+
+## Running on an iPhone
+
+The Mac serves a test page over Wi-Fi, and the page works through the jobs by itself and sends each result back. There is nothing to install on the phone. It has not been run on a phone yet, so there are no results.
+
+1. Connect the phone and the Mac to the same Wi-Fi network. Guest and campus networks often stop devices from reaching each other.
+2. On the phone, turn off Low Power Mode, set Settings > Display & Brightness > Auto-Lock to Never, plug it in, and turn the volume down. Close other apps.
+3. On the Mac, start with the short check:
+
+   ```bash
+   node performance/run/phone.mjs --trial
+   ```
+
+   If macOS asks whether `node` may accept incoming connections, allow it.
+
+4. Open the address it prints in Safari on the phone and tap Start. Leave the phone alone until the page says that it is done.
+5. Do the same for the full run, without `--trial`. `--model "iPhone 16"` names a different phone.
+
+   ```bash
+   node performance/run/phone.mjs
+   ```
+
+- Every result is saved at once. After Ctrl+C or a lost connection, run the same command and open the page again to continue.
+- If the page crashes, Safari normally reloads it and the test goes on. If Safari shows an error page instead, reload it yourself.
+- Anyone on the same network can open the page while the script runs. It only offers sonogram and the synthetic test files.
+
+`node performance/run/summary.mjs --iphone` prints the results as tables. The method below applies, with these differences:
+
+- **Same page process:** each job loads the page again, but Safari itself isn't restarted.
+- **Several motions per load:** panning and zooming share one load, and so do the five playback recordings.
+- **Memory:** a web page can't read it. Instead, 2, 3, 4 and 6-hour files are loaded in turn until one fails twice.
+- **Those long files are read from the Mac in 1 MB pieces.** Holding them in the page would use up the memory being tested. Their load times depend on the Wi-Fi, so they aren't reported.
 
 ## Method
 

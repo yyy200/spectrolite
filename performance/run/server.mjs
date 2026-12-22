@@ -1,4 +1,4 @@
-// Serves the production build under /sonogram/, with the probe added to the page.
+// Serves the production build under /sonogram/, with the test scripts added to the page.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, normalize } from 'node:path';
@@ -11,34 +11,47 @@ const TYPES = {
   '.wasm': 'application/wasm',
 };
 
-export async function serve() {
-  const probe = await readFile(new URL('probe.js', import.meta.url));
+/**
+ * `scripts` are files in this folder that run in the page before sonogram does. `worker` is code to
+ * run first in sonogram's worker. `handle` gets every request, and returns true if it answered.
+ */
+export async function serve({
+  host = '127.0.0.1',
+  port = 0,
+  scripts = ['probe.js'],
+  worker = '',
+  handle,
+} = {}) {
+  const added = new Map();
+  for (const name of scripts) added.set(`/${name}`, await readFile(new URL(name, import.meta.url)));
+  const tags = scripts.map((name) => `<script src="/${name}"></script>`).join('');
   const server = createServer(async (request, response) => {
     try {
       const { pathname } = new URL(request.url, 'http://localhost');
-      let body;
+      if (await handle?.(request, response, pathname)) return;
+      let body = added.get(pathname);
       let type = 'text/javascript';
-      if (pathname === '/probe.js') body = probe;
-      else if (pathname.startsWith('/sonogram/')) {
+      if (!body) {
+        if (!pathname.startsWith('/sonogram/')) throw new Error('not found');
         const name = normalize(pathname.slice('/sonogram'.length)).replace(/\/$/, '/index.html');
         type = TYPES[extname(name)] ?? 'application/octet-stream';
         body = await readFile(DIST + name);
-        if (name === '/index.html') {
-          body = body.toString().replace('<head>', '<head><script src="/probe.js"></script>');
-        }
-      } else throw new Error('not found');
+        if (name === '/index.html') body = body.toString().replace('<head>', `<head>${tags}`);
+        else if (worker && name.startsWith('/assets/worker-')) body = `${worker}\n${body}`;
+      }
       response.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
       response.end(body);
     } catch {
-      response.writeHead(404).end();
+      if (!response.headersSent) response.writeHead(404);
+      response.end();
     }
   });
   await new Promise((resolve, reject) => {
     server.on('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(port, host, resolve);
   });
   return {
-    url: `http://127.0.0.1:${server.address().port}/sonogram/`,
+    url: `http://${host}:${server.address().port}/sonogram/`,
     close() {
       server.closeAllConnections();
       server.close();

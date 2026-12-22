@@ -1,9 +1,11 @@
-// Prints the saved results as Markdown tables: node performance/run/summary.mjs [--trial]
+// Prints the saved results as Markdown tables: node performance/run/summary.mjs [--iphone] [--trial]
 import { existsSync, readdirSync } from 'node:fs';
-import { RESULTS, TRIAL } from './paths.mjs';
+import { IPHONE, RESULTS, TRIAL } from './paths.mjs';
 import { added, at, median, readRuns } from './results.mjs';
 
-const folder = process.argv.includes('--trial') ? TRIAL : RESULTS;
+const trial = process.argv.includes('--trial');
+const iphone = process.argv.includes('--iphone');
+const folder = iphone ? (trial ? `${TRIAL}/iphone` : IPHONE) : trial ? TRIAL : RESULTS;
 /** One frame at 60 fps, with a tenth to spare for timer rounding. */
 const ON_TIME_MS = (1000 / 60) * 1.1;
 const STALL_MS = 50;
@@ -39,6 +41,12 @@ const COLUMNS = {
         spread(runs.map((r) => added(r.result.loads[i].settled, r)), 0),
       ]),
     ),
+  // Reading over Wi-Fi sets the pace of these, so their times say nothing about the phone.
+  length: (runs) => ({
+    Loaded: runs.some((run) => !run.error) ? 'yes' : 'no',
+    'Failed attempts': runs.filter((run) => run.error).length,
+    Reason: [...new Set(runs.filter((run) => run.error).map((run) => run.error))].join('; '),
+  }),
   smoothness: (runs) => {
     const frames = runs.flatMap((r) => r.result.intervals);
     return {
@@ -59,7 +67,7 @@ for (const name of files.sort()) {
   const runs = readRuns(folder, test);
   const groups = new Map();
   for (const run of runs) {
-    if (run.error) continue;
+    if (run.error && test !== 'length') continue;
     // Different builds, browser versions or test files are never mixed.
     const key = [run.browser, run.version, run.file, run.build, run.motion, run.scale, run.app.build, run.fileHash];
     const group = groups.get(key.join()) ?? [];
@@ -74,7 +82,7 @@ for (const name of files.sort()) {
       ...(motion ? { Motion: motion, Scale: scale } : {}),
       ...COLUMNS[test](group),
       Runs: group.length,
-      'Mac in use': group.filter((run) => run.disturbed).length,
+      ...(iphone ? {} : { 'Mac in use': group.filter((run) => run.disturbed).length }),
     };
   });
   const order = (row) => `${row.File.padStart(12)} ${row.Browser} ${row.Build ?? ''} ${row.Motion ?? ''} ${row.Scale ?? ''}`;
@@ -86,5 +94,5 @@ for (const name of files.sort()) {
     for (const row of rows) console.log(`| ${Object.values(row).join(' | ')} |`);
   }
   const failed = runs.filter((run) => run.error).length;
-  if (failed) console.log(`\n${failed} failed runs are left out.`);
+  if (failed && test !== 'length') console.log(`\n${failed} failed runs are left out.`);
 }
