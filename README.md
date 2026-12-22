@@ -80,7 +80,7 @@ npm run build        # wasm and static site into web/dist
 
 Measured on 21 and 22 December 2026 with a 60-minute MP3. Each time and memory figure is the median of 5 to 10 runs, and the frame rate pools 5 runs.
 
-| | Mac, Chrome 159 | Mac, Firefox 162 | Mac, Safari 26.6 | iPhone 17 Pro Max | iPhone 15 |
+| | Mac, Chrome 159 | Mac, Firefox 162 | Mac, Safari 26.6 | iPhone 17 Pro Max | iPhone 15 Pro |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | First columns on screen | 0.10 s | 0.15 s | 0.16 s | 0.20 s | 0.20 s |
 | Whole file done, SIMD build | 4.1 s | 4.5 s | 4.3 s | 5.1 s | 5.7 s |
@@ -92,7 +92,7 @@ Measured on 21 and 22 December 2026 with a 60-minute MP3. Each time and memory f
 - **Speed:** the first columns appear in about 0.2 s or less. An hour of audio is done in under 5 s on the Mac and under 6 s on the phones.
 - **Smoothness:** panning, zooming and playback keep at least 97% of frames on time at 60 frames a second in every browser and on both phones.
 - **Memory:** this is the main limit. On the Mac, an hour adds 0.7 to 1.2 GB depending on the browser, and four hours add 2.1 to 2.5 GB.
-- **Long files on phones:** both iPhones loaded 3 hours. The 17 Pro Max failed at 4 hours and the iPhone 15 at 6, most likely because they ran out of memory.
+- **Long files on phones:** both iPhones loaded 3 hours. The 17 Pro Max failed at 4 hours and the iPhone 15 Pro at 6, most likely because they ran out of memory.
 - **SIMD:** the SIMD build finishes an hour of audio 28% to 38% sooner than the scalar one.
 
 **Test conditions:** Apple M5 Pro with 24 GB of memory, macOS 26.6.2, on mains power and otherwise not in use, and two iPhones with Safari 27.2. The file is synthetic audio at 192 kbps, 44.1 kHz stereo. Slower computers and Android phones have not been measured.

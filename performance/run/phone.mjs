@@ -1,7 +1,7 @@
 // Measures sonogram on an iPhone over Wi-Fi: node performance/run/phone.mjs [--trial]
 //
 //   --trial            a short check that everything works, saved apart from real results
-//   --model "iPhone 15"  the name saved with the results
+//   --model "iPhone 15 Pro"  the name saved with the results
 //   --port 8765
 //
 // It prints an address to open in Safari on the phone. The page there asks for one job at a time and
@@ -20,7 +20,7 @@ import { serve } from './server.mjs';
 const { values: options } = parseArgs({
   options: {
     trial: { type: 'boolean', default: false },
-    model: { type: 'string', default: 'iPhone 15' },
+    model: { type: 'string', default: 'iPhone 15 Pro' },
     port: { type: 'string', default: '8765' },
   },
 });

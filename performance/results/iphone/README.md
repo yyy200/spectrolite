@@ -6,10 +6,10 @@ Made by `node performance/run/summary.mjs --iphone`. Figures are medians, with t
 
 | Phone | Browser | File | Build | Loaded | Failed attempts | Reason | Runs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| iPhone 15 | safari 27 | 120min | simd | yes | 0 |  | 1 |
-| iPhone 15 | safari 27 | 180min | simd | yes | 0 |  | 1 |
-| iPhone 15 | safari 27 | 240min | simd | yes | 0 |  | 1 |
-| iPhone 15 | safari 27 | 360min | simd | no | 2 | the page crashed or was reloaded | 2 |
+| iPhone 15 Pro | safari 27 | 120min | simd | yes | 0 |  | 1 |
+| iPhone 15 Pro | safari 27 | 180min | simd | yes | 0 |  | 1 |
+| iPhone 15 Pro | safari 27 | 240min | simd | yes | 0 |  | 1 |
+| iPhone 15 Pro | safari 27 | 360min | simd | no | 2 | the page crashed or was reloaded | 2 |
 | iPhone 17 Pro Max | safari 27 | 120min | simd | yes | 0 |  | 1 |
 | iPhone 17 Pro Max | safari 27 | 180min | simd | yes | 0 |  | 1 |
 | iPhone 17 Pro Max | safari 27 | 240min | simd | no | 2 | the page crashed or was reloaded | 2 |
@@ -18,12 +18,12 @@ Made by `node performance/run/summary.mjs --iphone`. Figures are medians, with t
 
 | Phone | Browser | File | Build | Motion | Scale | Idle frame, ms | Median frame, ms | 99th percentile, ms | Longest, ms | On time at 60 fps | Over 50 ms | Runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iPhone 15 | safari 27 | 60min | simd | loading | linear | 17.0 | 17.0 | 17.0 | 21.0 | 99.8% | 0 | 5 |
-| iPhone 15 | safari 27 | 60min | simd | pan | linear | 17.0 | 17.0 | 17.0 | 22.0 | 99.9% | 0 | 5 |
-| iPhone 15 | safari 27 | 60min | simd | pan | log | 17.0 | 17.0 | 17.0 | 24.0 | 99.8% | 0 | 5 |
-| iPhone 15 | safari 27 | 60min | simd | playback | linear | 17.0 | 17.0 | 17.0 | 76.0 | 99.7% | 1 | 5 |
-| iPhone 15 | safari 27 | 60min | simd | zoom | linear | 17.0 | 17.0 | 17.0 | 23.0 | 99.8% | 0 | 5 |
-| iPhone 15 | safari 27 | 60min | simd | zoom | log | 17.0 | 17.0 | 17.0 | 22.0 | 99.9% | 0 | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | loading | linear | 17.0 | 17.0 | 17.0 | 21.0 | 99.8% | 0 | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | pan | linear | 17.0 | 17.0 | 17.0 | 22.0 | 99.9% | 0 | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | pan | log | 17.0 | 17.0 | 17.0 | 24.0 | 99.8% | 0 | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | playback | linear | 17.0 | 17.0 | 17.0 | 76.0 | 99.7% | 1 | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | zoom | linear | 17.0 | 17.0 | 17.0 | 23.0 | 99.8% | 0 | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | zoom | log | 17.0 | 17.0 | 17.0 | 22.0 | 99.9% | 0 | 5 |
 | iPhone 17 Pro Max | safari 27 | 60min | simd | loading | linear | 17.0 | 17.0 | 21.9 | 40.0 | 97.7% | 0 | 5 |
 | iPhone 17 Pro Max | safari 27 | 60min | simd | pan | linear | 17.0 | 17.0 | 17.0 | 19.0 | 100.0% | 0 | 5 |
 | iPhone 17 Pro Max | safari 27 | 60min | simd | pan | log | 17.0 | 17.0 | 17.0 | 38.0 | 99.7% | 0 | 5 |
@@ -35,10 +35,10 @@ Made by `node performance/run/summary.mjs --iphone`. Figures are medians, with t
 
 | Phone | Browser | File | Build | Decode, ms per minute | STFT, ms per minute | First columns, ms | Whole file, s | Runs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| iPhone 15 | safari 27 | 10min | scalar | 83.6 (82.3 to 84.8) | 57.4 (57.3 to 57.6) | 271 (270 to 278) | 1.57 (1.56 to 1.61) | 5 |
-| iPhone 15 | safari 27 | 10min | simd | 50.4 (48.9 to 51.3) | 39.3 (39.2 to 39.4) | 262 (220 to 269) | 1.09 (1.03 to 1.19) | 5 |
-| iPhone 15 | safari 27 | 60min | scalar | 83.1 (82.3 to 83.7) | 59.2 (58.5 to 59.5) | 272 (258 to 279) | 9.17 (9.07 to 9.20) | 5 |
-| iPhone 15 | safari 27 | 60min | simd | 46.6 (46.4 to 47.0) | 38.9 (38.6 to 39.1) | 202 (196 to 220) | 5.72 (5.69 to 5.73) | 5 |
+| iPhone 15 Pro | safari 27 | 10min | scalar | 83.6 (82.3 to 84.8) | 57.4 (57.3 to 57.6) | 271 (270 to 278) | 1.57 (1.56 to 1.61) | 5 |
+| iPhone 15 Pro | safari 27 | 10min | simd | 50.4 (48.9 to 51.3) | 39.3 (39.2 to 39.4) | 262 (220 to 269) | 1.09 (1.03 to 1.19) | 5 |
+| iPhone 15 Pro | safari 27 | 60min | scalar | 83.1 (82.3 to 83.7) | 59.2 (58.5 to 59.5) | 272 (258 to 279) | 9.17 (9.07 to 9.20) | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | 46.6 (46.4 to 47.0) | 38.9 (38.6 to 39.1) | 202 (196 to 220) | 5.72 (5.69 to 5.73) | 5 |
 | iPhone 17 Pro Max | safari 27 | 10min | scalar | 72.6 (72.1 to 73.7) | 47.4 (46.8 to 48.1) | 242 (239 to 255) | 1.37 (1.34 to 1.40) | 5 |
 | iPhone 17 Pro Max | safari 27 | 10min | simd | 42.7 (42.4 to 42.8) | 33.4 (32.6 to 33.7) | 214 (201 to 219) | 0.93 (0.92 to 0.94) | 5 |
 | iPhone 17 Pro Max | safari 27 | 60min | scalar | 70.8 (70.5 to 72.4) | 49.1 (48.9 to 50.5) | 235 (229 to 252) | 7.71 (7.65 to 7.91) | 5 |

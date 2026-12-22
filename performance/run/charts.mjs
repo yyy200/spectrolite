@@ -12,7 +12,7 @@ const GRID = '#e4e4e4';
 const COLORS = ['#257de0', '#f47230', '#00b894'];
 const NAMES = { chrome: 'Chrome 159', firefox: 'Firefox 162', safari: 'Safari 26.6' };
 const BROWSERS = Object.keys(NAMES);
-const PHONES = ['iPhone 17 Pro Max', 'iPhone 15'];
+const PHONES = ['iPhone 17 Pro Max', 'iPhone 15 Pro'];
 
 const number = (value, digits = 0) =>
   value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
