@@ -6,6 +6,28 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const MB = 1024 * 1024;
 
+/**
+ * macOS starts WebKit's helpers itself, so their parent says nothing about whose they are. Mail and
+ * other apps use the same helpers. This asks macOS which app each one works for, through a system
+ * call that Node can't make but the system's Python can.
+ */
+const OWNERS = `
+import ctypes, sys
+owner = ctypes.CDLL(None).responsibility_get_pid_responsible_for_pid
+for pid in sys.argv[1:]: print(pid, owner(int(pid)))
+`;
+const owners = new Map();
+async function learnOwners(pids) {
+  const unknown = pids.filter((pid) => !owners.has(pid));
+  if (!unknown.length) return;
+  const { stdout } = await run('python3', ['-c', OWNERS, ...unknown]);
+  for (const line of stdout.trim().split('\n')) {
+    const [pid, owner] = line.split(' ');
+    // A negative owner means that the process has already ended.
+    if (Number(owner) > 0) owners.set(pid, owner);
+  }
+}
+
 /** The browser's processes, as a map from process id to kind. */
 async function processes(browser, root) {
   const { stdout } = await run('ps', ['-Axww', '-o', 'pid=,ppid=,command='], { maxBuffer: 64 * MB });
@@ -15,12 +37,14 @@ async function processes(browser, root) {
     .filter(Boolean);
   const found = new Map();
   if (browser === 'safari') {
-    // macOS starts Safari's helpers itself, so they can't be traced back to one window.
+    const helpers = new Map();
     for (const [pid, , command] of rows) {
       const helper = command.match(/com\.apple\.WebKit\.(\w+)/)?.[1];
-      if (helper) found.set(pid, helper);
+      if (helper) helpers.set(pid, helper);
       else if (/\/Safari\.app\/Contents\/MacOS\/Safari( |$)/.test(command)) found.set(pid, 'main');
     }
+    await learnOwners([...helpers.keys()]);
+    for (const [pid, helper] of helpers) if (found.has(owners.get(pid))) found.set(pid, helper);
     return found;
   }
   found.set(String(root), 'main');

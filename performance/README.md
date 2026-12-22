@@ -16,7 +16,7 @@ They test the production build in `web/dist` without changing it. A small script
    node performance/run/files.mjs
    ```
 
-2. For Safari, turn on automation, and close your own Safari windows before the memory tests. macOS doesn't show which Safari processes belong to which window, so open tabs would blur the result.
+2. For Safari, turn on automation, and close your own Safari windows before the memory tests. Memory is counted for the whole of Safari, so open tabs would blur the result. Other apps that use WebKit, such as Mail, are left out.
 
    ```bash
    safaridriver --enable
