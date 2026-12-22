@@ -17,7 +17,8 @@ const SWAP = "export * from '/js/core.js'; export { default } from '/js/core.js'
 /**
  * `scripts` are files in this folder that run in the page before sonogram does. `worker` is code to
  * run first in sonogram's worker. `handle` gets every request, and returns true if it answered.
- * With `js`, sonogram gets the JavaScript version in performance/js instead of its Wasm module.
+ * With `js`, sonogram gets the JavaScript version in performance/js instead of its Wasm module. It can
+ * be a function, which is asked for every request.
  * With `tls`, a key and certificate, it uses https.
  */
 export async function serve({
@@ -39,11 +40,12 @@ export async function serve({
       let body = added.get(pathname);
       let type = 'text/javascript';
       if (!body) {
-        const folder = js && pathname.startsWith('/js/') ? '/js' : '/sonogram';
+        const swap = typeof js === 'function' ? js() : js;
+        const folder = swap && pathname.startsWith('/js/') ? '/js' : '/sonogram';
         if (!pathname.startsWith(`${folder}/`)) throw new Error('not found');
         const name = normalize(pathname.slice(folder.length)).replace(/\/$/, '/index.html');
         type = TYPES[extname(name)] ?? 'application/octet-stream';
-        if (js && /^\/assets\/sonogram_core-.*\.js$/.test(name)) body = SWAP;
+        if (swap && /^\/assets\/sonogram_core-.*\.js$/.test(name)) body = SWAP;
         else body = await readFile((folder === '/js' ? `${ROOT}performance/js` : DIST) + name);
         if (name === '/index.html') body = body.toString().replace('<head>', `<head>${tags}`);
         else if (worker && name.startsWith('/assets/worker-')) body = `${worker}\n${body}`;

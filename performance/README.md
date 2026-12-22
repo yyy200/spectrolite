@@ -197,6 +197,7 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 `node performance/run/summary.mjs --iphone` prints the results as tables. The method below applies, with these differences:
 
 - **Same page process:** each job loads the page again, but Safari itself isn't restarted.
+- **JavaScript comparison:** it is part of the full run. A phone that has already done the other tests only does this one.
 - **Several motions per load:** panning and zooming share one load, and so do the five playback recordings.
 - **Memory:** a web page can't read it. Instead, 2, 3, 4 and 6-hour files are loaded in turn until one fails twice.
 - **Those long files are read from the Mac in 1 MB pieces.** Holding them in the page would use up the memory being tested. Their load times depend on the Wi-Fi, so they aren't reported.
