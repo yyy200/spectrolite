@@ -102,7 +102,7 @@ Time to compute the STFT, in milliseconds per minute of audio, and to finish the
 | Safari 26.6 | 60 min | 41.5 | 29.0 | **8.1** | 4.25 s | **2.95 s** |
 
 - **WebGPU is faster than wasm SIMD in every case:** the STFT takes 68% to 77% less time.
-- **Whole files gain less,** 14% to 33%, because MP3 decoding stays in wasm. With WebGPU it is most of the remaining time.
+- **Whole files gain less,** 14% to 34%, because MP3 decoding stays in wasm. With WebGPU it is most of the remaining time.
 - **Conditions:** 23 December 2026, on the same Mac and synthetic audio as below. Medians of 10 loads each, in random order, with a new page for every load. Phones and other GPUs have not been measured. The [full results](performance/results/mac/README.md#backends) have the spread.
 
 ## Performance
