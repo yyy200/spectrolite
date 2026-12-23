@@ -2,6 +2,23 @@
 
 Made by `node performance/run/summary.mjs --iphone`. Figures are medians, with the range of the middle half of the runs in brackets. The [performance README](../../README.md) explains the results, the test conditions and the method.
 
+## js
+
+| Phone | Browser | File | Build | Decode, ms per minute | STFT, ms per minute | First columns, ms | Whole file, s | Runs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| iPhone 15 Pro | safari 27 | 10min | js | 50.7 (50.6 to 50.9) | 60.3 (60.2 to 60.9) | 312 (308 to 335) | 1.34 (1.33 to 1.35) | 5 |
+| iPhone 15 Pro | safari 27 | 10min | scalar | 82.9 (82.6 to 83.1) | 57.4 (57.4 to 57.8) | 302 (259 to 332) | 1.60 (1.55 to 1.62) | 5 |
+| iPhone 15 Pro | safari 27 | 10min | simd | 49.8 (49.6 to 49.8) | 39.2 (39.2 to 39.2) | 290 (280 to 294) | 1.10 (1.09 to 1.13) | 5 |
+| iPhone 15 Pro | safari 27 | 60min | js | 46.4 (46.1 to 46.4) | 60.8 (60.1 to 61.3) | 311 (286 to 321) | 7.06 (7.04 to 7.12) | 5 |
+| iPhone 15 Pro | safari 27 | 60min | scalar | 80.5 (79.0 to 80.6) | 57.3 (57.1 to 57.6) | 269 (243 to 352) | 8.86 (8.73 to 8.95) | 5 |
+| iPhone 15 Pro | safari 27 | 60min | simd | 45.7 (45.4 to 46.0) | 38.6 (38.5 to 38.6) | 220 (214 to 253) | 5.64 (5.58 to 5.71) | 5 |
+| iPhone 17 Pro Max | safari 27 | 10min | js | 44.1 (43.6 to 44.1) | 51.6 (51.2 to 51.7) | 259 (251 to 278) | 1.12 (1.11 to 1.13) | 5 |
+| iPhone 17 Pro Max | safari 27 | 10min | scalar | 73.2 (73.1 to 73.6) | 48.6 (47.1 to 48.9) | 253 (245 to 254) | 1.36 (1.35 to 1.36) | 5 |
+| iPhone 17 Pro Max | safari 27 | 10min | simd | 42.6 (42.4 to 42.8) | 33.4 (33.3 to 33.9) | 230 (223 to 240) | 0.91 (0.91 to 0.92) | 5 |
+| iPhone 17 Pro Max | safari 27 | 60min | js | 41.8 (41.7 to 42.7) | 52.1 (51.8 to 52.6) | 221 (219 to 267) | 6.24 (6.15 to 6.25) | 5 |
+| iPhone 17 Pro Max | safari 27 | 60min | scalar | 71.3 (71.1 to 71.7) | 49.9 (49.8 to 50.0) | 231 (230 to 233) | 7.78 (7.77 to 7.79) | 5 |
+| iPhone 17 Pro Max | safari 27 | 60min | simd | 40.3 (39.9 to 40.5) | 34.3 (33.9 to 34.3) | 224 (201 to 271) | 5.15 (5.10 to 5.18) | 5 |
+
 ## length
 
 | Phone | Browser | File | Build | Loaded | Failed attempts | Reason | Runs |

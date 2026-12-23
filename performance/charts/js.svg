@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="STFT time in WebAssembly and in plain JavaScript. Milliseconds for each minute of audio, 60-minute MP3 on the Mac. Median of 5 runs. Lower is faster.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="STFT time in WebAssembly and in plain JavaScript. Milliseconds for each minute of audio, 60-minute MP3. Median of 5 runs. Lower is faster.">
 <rect width="760" height="400" rx="8" fill="#ffffff"/>
 <text x="24" y="32" font-size="16" fill="#191919" text-anchor="start" font-weight="600">STFT time in WebAssembly and in plain JavaScript</text>
-<text x="24" y="52" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Milliseconds for each minute of audio, 60-minute MP3 on the Mac. Median of 5 runs. Lower is faster.</text>
+<text x="24" y="52" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Milliseconds for each minute of audio, 60-minute MP3. Median of 5 runs. Lower is faster.</text>
 <rect x="24" y="67" width="10" height="10" rx="2" fill="#257de0"/>
 <text x="40" y="76" font-size="12" fill="#191919" text-anchor="start" font-weight="400">Wasm, SIMD</text>
 <rect x="136" y="67" width="10" height="10" rx="2" fill="#f47230"/>
@@ -18,31 +18,49 @@
 <text x="68" y="172" font-size="12" fill="#666666" text-anchor="end" font-weight="400">60</text>
 <path d="M76 104H736" stroke="#e4e4e4"/>
 <text x="68" y="108" font-size="12" fill="#666666" text-anchor="end" font-weight="400">80 ms</text>
-<path d="M128 360V265.765333404541q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
-<path d="M174 360V225.76533340454102q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
-<path d="M220 360V179.37066670735678q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<path d="M84 360V265.765333404541q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M130 360V225.76533340454102q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M176 360V179.37066670735678q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
 <g stroke="#ffffff" stroke-width="4" paint-order="stroke">
-<text x="140" y="255.76533340454102" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">31</text>
-<text x="186" y="215.76533340454102" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">43</text>
-<text x="232" y="169.37066670735678" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">58</text>
+<text x="96" y="255.76533340454102" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">31</text>
+<text x="142" y="215.76533340454102" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">43</text>
+<text x="188" y="169.37066670735678" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">58</text>
 </g>
-<text x="186" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">Chrome 159</text>
-<path d="M348 360V260.5333333333333q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
-<path d="M394 360V227.09333333333333q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
-<path d="M440 360V194.98666666666665q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<text x="142" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">Chrome 159</text>
+<path d="M216 360V260.5333333333333q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M262 360V227.09333333333333q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M308 360V194.98666666666665q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
 <g stroke="#ffffff" stroke-width="4" paint-order="stroke">
-<text x="360" y="250.5333333333333" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">32</text>
-<text x="406" y="217.09333333333333" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">43</text>
-<text x="452" y="184.98666666666665" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">53</text>
+<text x="228" y="250.5333333333333" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">32</text>
+<text x="274" y="217.09333333333333" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">43</text>
+<text x="320" y="184.98666666666665" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">53</text>
 </g>
-<text x="406" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">Firefox 162</text>
-<path d="M568 360V271.4133333333334q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
-<path d="M614 360V229.01333333333315q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
-<path d="M660 360V234.24000000000026q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<text x="274" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">Firefox 162</text>
+<path d="M348 360V271.4133333333334q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M394 360V229.01333333333315q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M440 360V234.24000000000026q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
 <g stroke="#ffffff" stroke-width="4" paint-order="stroke">
-<text x="580" y="261.4133333333334" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">29</text>
-<text x="626" y="219.01333333333315" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">42</text>
-<text x="672" y="224.24000000000026" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">41</text>
+<text x="360" y="261.4133333333334" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">29</text>
+<text x="406" y="219.01333333333315" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">42</text>
+<text x="452" y="224.24000000000026" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">41</text>
 </g>
-<text x="626" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">Safari 26.6</text>
+<text x="406" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">Safari 26.6</text>
+<path d="M480 360V254.34666666666666q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M526 360V204.26666666666668q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M572 360V197.22666666666666q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<g stroke="#ffffff" stroke-width="4" paint-order="stroke">
+<text x="492" y="244.34666666666666" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">34</text>
+<text x="538" y="194.26666666666668" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">50</text>
+<text x="584" y="187.22666666666666" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">52</text>
+</g>
+<text x="538" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">iPhone 17 Pro Max</text>
+<path d="M612 360V240.58666666666664q0-4 4-4h16q4 0 4 4V360z" fill="#257de0"/>
+<path d="M658 360V180.64000000000001q0-4 4-4h16q4 0 4 4V360z" fill="#f47230"/>
+<path d="M704 360V169.44q0-4 4-4h16q4 0 4 4V360z" fill="#00b894"/>
+<g stroke="#ffffff" stroke-width="4" paint-order="stroke">
+<text x="624" y="230.58666666666664" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">39</text>
+<text x="670" y="170.64000000000001" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">57</text>
+<text x="716" y="159.44" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">61</text>
+</g>
+<text x="670" y="382" font-size="12" fill="#191919" text-anchor="middle" font-weight="400">iPhone 15 Pro</text>
 </svg>

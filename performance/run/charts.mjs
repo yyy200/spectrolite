@@ -89,6 +89,7 @@ const phoneSpeed = readRuns(IPHONE, 'speed');
 const memory = readRuns(RESULTS, 'memory');
 const reopen = readRuns(RESULTS, 'reopen');
 const js = readRuns(RESULTS, 'js');
+const phoneJs = readRuns(IPHONE, 'js');
 
 const charts = {
   speed: columns({
@@ -108,13 +109,16 @@ const charts = {
   }),
   js: columns({
     title: 'STFT time in WebAssembly and in plain JavaScript',
-    subtitle: 'Milliseconds for each minute of audio, 60-minute MP3 on the Mac. Median of 5 runs. Lower is faster.',
+    subtitle: 'Milliseconds for each minute of audio, 60-minute MP3. Median of 5 runs. Lower is faster.',
     series: ['Wasm, SIMD', 'Wasm, scalar', 'JavaScript'],
     max: 80, step: 20, unit: 'ms',
-    groups: BROWSERS.map((browser) => ({
-      label: NAMES[browser],
+    groups: [
+      ...BROWSERS.map((browser) => [NAMES[browser], js.filter((run) => run.browser === browser)]),
+      ...PHONES.map((model) => [model, phoneJs.filter((run) => run.machine.model === model)]),
+    ].map(([label, runs]) => ({
+      label,
       values: ['simd', 'scalar', 'js'].map((build) =>
-        pick(js, { browser, build, file: '60min' }, ({ result: { timings } }) => timings.stftMs / timings.minutes),
+        pick(runs, { build, file: '60min' }, ({ result: { timings } }) => timings.stftMs / timings.minutes),
       ),
     })),
   }),
