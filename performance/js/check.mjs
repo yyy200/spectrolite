@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { pathOf } from '../run/files.mjs';
 import { ROOT } from '../run/paths.mjs';
 import * as js from './core.js';
-import * as wasm from '../../web/src/wasm/simd/sonogram_core.js';
+import * as wasm from '../../web/src/wasm/simd/spectrogram_core.js';
 
 const SLICE_BYTES = 1024 * 1024;
 const names = process.argv.length > 2 ? process.argv.slice(2) : ['1min', '10min', '10min-48khz', '10min-mono', '10min-vbr'];
 const read = (path) => readFileSync(`${ROOT}${path}`);
 await js.default({ module_or_path: read('performance/js/wasm/decoder_bg.wasm') });
-await wasm.default({ module_or_path: read('web/src/wasm/simd/sonogram_core_bg.wasm') });
+await wasm.default({ module_or_path: read('web/src/wasm/simd/spectrogram_core_bg.wasm') });
 
 function run({ Decoder, Analyzer }, bytes) {
   const decoder = new Decoder();

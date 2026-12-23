@@ -1,5 +1,5 @@
 {
-  "name": "sonogram",
+  "name": "spectrolite",
   "private": true,
   "type": "module",
   "workspaces": ["web"],

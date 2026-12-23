@@ -1,6 +1,6 @@
 import type { BackendName, WasmBuild } from './protocol';
 
-export type Core = typeof import('./wasm/simd/sonogram_core.js');
+export type Core = typeof import('./wasm/simd/spectrogram_core.js');
 
 /** Finished columns for part of one tile. See `BlockMessage` for the format. */
 export interface TileBlock {

@@ -208,7 +208,7 @@ export class WebGpuStftBackend implements StftBackend {
       }
     } catch (error) {
       if (error instanceof WebAssembly.RuntimeError) throw error;
-      console.warn('sonogram: continuing with wasm, because WebGPU failed.', error);
+      console.warn('spectrolite: continuing with wasm, because WebGPU failed.', error);
       // The browser may report the loss later than this, and the next file needs a new device.
       shared = undefined;
       this.gpu!.device.destroy();

@@ -1,4 +1,4 @@
-//! Streaming MP3 decoding and STFT for the sonogram viewer.
+//! Streaming MP3 decoding and STFT for the spectrolite viewer.
 
 pub mod decoder;
 pub mod pyramid;

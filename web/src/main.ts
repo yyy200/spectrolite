@@ -186,7 +186,7 @@ const analysis = new Analysis({
     setLength(samples);
     const perMinute = (ms: number) => (ms / timings.minutes).toFixed(1);
     console.info(
-      `sonogram timings (${timings.backend ?? timings.build}), per minute of audio: ` +
+      `spectrolite timings (${timings.backend ?? timings.build}), per minute of audio: ` +
         `decode ${perMinute(timings.decodeMs)} ms, STFT ${perMinute(timings.stftMs)} ms`,
       JSON.stringify(timings),
     );
@@ -213,7 +213,7 @@ function open(next: File): void {
   view.reset();
   setReady(false);
   byId('name').textContent = file.name;
-  document.title = `${file.name} | sonogram`;
+  document.title = `${file.name} | spectrolite`;
   showMessage('Reading the file…');
   player.load(file);
   analyse(file);

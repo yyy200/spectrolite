@@ -1,5 +1,5 @@
-use sonogram_core::decoder::{DecodeError, Mp3Decoder};
-use sonogram_core::stft::{Stft, BINS};
+use spectrogram_core::decoder::{DecodeError, Mp3Decoder};
+use spectrogram_core::stft::{Stft, BINS};
 
 /// Six seconds of a 1 kHz stereo sine at half scale, 128 kbps with a LAME tag.
 const SINE: &[u8] = include_bytes!("fixtures/sine-1khz.mp3");

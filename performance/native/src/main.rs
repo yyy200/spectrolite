@@ -1,5 +1,5 @@
-//! Runs sonogram's analysis natively, with the same steps as web/src/worker.ts.
-//! Prints one JSON object per run: sonogram-native-bench <file.mp3> <runs>
+//! Runs spectrolite's analysis natively, with the same steps as web/src/worker.ts.
+//! Prints one JSON object per run: spectrogram-native-bench <file.mp3> <runs>
 
 use std::hint::black_box;
 use std::time::{Duration, Instant};
@@ -9,15 +9,15 @@ const SLICE_BYTES: usize = 1024 * 1024;
 fn main() {
     let mut args = std::env::args().skip(1);
     let (Some(path), Some(runs)) = (args.next(), args.next()) else {
-        panic!("usage: sonogram-native-bench <file.mp3> <runs>");
+        panic!("usage: spectrogram-native-bench <file.mp3> <runs>");
     };
     let bytes = std::fs::read(path).expect("could not read the file");
     let runs: usize = runs.parse().expect("runs must be a number");
 
     for _ in 0..runs {
         let began = Instant::now();
-        let mut decoder = sonogram_core::Decoder::new();
-        let mut analyzer = sonogram_core::Analyzer::new();
+        let mut decoder = spectrogram_core::Decoder::new();
+        let mut analyzer = spectrogram_core::Analyzer::new();
         let mut decoded = 0;
         let (mut decode, mut stft) = (Duration::ZERO, Duration::ZERO);
         let slices = bytes.chunks(SLICE_BYTES);

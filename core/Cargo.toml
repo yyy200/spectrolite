@@ -1,8 +1,8 @@
 [package]
-name = "sonogram-core"
+name = "spectrogram-core"
 version = "0.1.0"
 edition = "2021"
-description = "Streaming MP3 decoding and STFT for the sonogram viewer"
+description = "Streaming MP3 decoding and STFT for the spectrolite viewer"
 publish = false
 
 [lib]

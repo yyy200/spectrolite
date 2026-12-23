@@ -10,7 +10,7 @@ export const at = (values, share) => {
 };
 export const median = (values) => at(values, 0.5);
 
-/** Memory in MB above the same browser with sonogram open and no file. */
+/** Memory in MB above the same browser with spectrolite open and no file. */
 export const added = (reading, run) => reading.total - run.result.baseline.total;
 
 export const readRuns = (folder, test) =>

@@ -1,6 +1,6 @@
-# sonogram
+# spectrolite
 
-An in-browser spectrogram viewer for local MP3 files. Drop in an MP3 to see its full length, then zoom, pan and play it at [yelmays.me/sonogram](https://yelmays.me/sonogram/). Decoding and the STFT run in WebAssembly in a Web Worker, and drawing is WebGL2. Files never leave your machine.
+An in-browser spectrogram viewer for local MP3 files. Drop in an MP3 to see its full length, then zoom, pan and play it at [yelmays.me/spectrolite](https://yelmays.me/spectrolite/). Decoding and the STFT run in WebAssembly in a Web Worker, and drawing is WebGL2. Files never leave your machine.
 
 <!-- TODO: demo GIF, for example ![Demo](docs/demo.gif) -->
 _Demo GIF goes here._
@@ -62,7 +62,7 @@ brew install rustup wasm-pack binaryen
 ```bash
 npm install
 npm run build:wasm   # both wasm builds, needed once before dev
-npm run dev          # http://localhost:5173/sonogram/
+npm run dev          # http://localhost:5173/spectrolite/
 npm test             # Rust tests
 npm run build        # wasm and static site into web/dist
 npm run build:gpu    # the same with the WebGPU switch, into web/dist-gpu
@@ -70,11 +70,11 @@ npm run test:browser # compares the two STFTs in Chrome
 npm run test:switch  # checks the WebGPU switch in Chrome, after build:gpu
 ```
 
-Both folders are static sites that must be served under `/sonogram/`. `npm run preview -w web -- --outDir dist-gpu` does that locally. Every push to `master` runs the tests and publishes `web/dist-gpu` to GitHub Pages. Pull requests get the same build without publishing.
+Both folders are static sites that must be served under `/spectrolite/`. `npm run preview -w web -- --outDir dist-gpu` does that locally. Every push to `master` runs the tests and publishes `web/dist-gpu` to GitHub Pages. Pull requests get the same build without publishing.
 
 | Folder | Contents |
 | --- | --- |
-| `core/` | Rust crate `sonogram-core`: decoder, STFT, tile levels, wasm API |
+| `core/` | Rust crate `spectrogram-core`: decoder, STFT, tile levels, wasm API |
 | `web/` | Vite and TypeScript frontend, no framework |
 | `scripts/` | Wasm build script and a test-signal generator |
 | `performance/` | Performance tests, their results and charts |

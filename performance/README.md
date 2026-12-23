@@ -1,6 +1,6 @@
 # Performance tests
 
-How fast sonogram is, how much memory it uses and how smoothly it moves, measured from 21 to 23 December 2026 in Chrome, Firefox and Safari on one Mac, and in Safari on two iPhones. The raw data and the scripts that produced it are in this folder.
+How fast spectrolite is, how much memory it uses and how smoothly it moves, measured from 21 to 23 December 2026 in Chrome, Firefox and Safari on one Mac, and in Safari on two iPhones. The raw data and the scripts that produced it are in this folder.
 
 ## Results
 
@@ -78,7 +78,7 @@ Frame times while moving around a 60-minute file. The table shows the share of f
 
 - No frame on the Mac took longer than 50 ms. The longest was 40 ms, in Safari.
 - On the phones, one frame out of about 27,000 took longer than 50 ms: 76 ms, during playback on the iPhone 15 Pro.
-- Chrome and Firefox drew about 120 frames a second, and Safari about 60 on the Mac and both phones, even when nothing was moving. Safari's rate is therefore its own limit and not sonogram's.
+- Chrome and Firefox drew about 120 frames a second, and Safari about 60 on the Mac and both phones, even when nothing was moving. Safari's rate is therefore its own limit and not spectrolite's.
 - The lowest single run on the Mac was 95.4%, during playback in Safari.
 
 ### Longest file on a phone
@@ -196,7 +196,7 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 - Every result is saved at once. After Ctrl+C or a lost connection, run the same command and open the page again to continue.
 - If the page crashes, Safari normally reloads it and the test goes on. If Safari shows an error page instead, reload it yourself.
 - From iOS 27, Safari runs plain `http` pages [without its compiler](https://bugs.webkit.org/show_bug.cgi?id=324968), which made a 10-minute file take 42.5 s on the iPhone 15 Pro instead of 1.5 s. That is why the page uses `https`. It checks for this mode, and for Lockdown Mode, before it measures anything.
-- Anyone on the same network can open the page while the script runs. It only offers sonogram and the synthetic test files.
+- Anyone on the same network can open the page while the script runs. It only offers spectrolite and the synthetic test files.
 
 `node performance/run/summary.mjs --iphone` prints the results as tables. The method below applies, with these differences:
 
@@ -213,7 +213,7 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 - **Fresh start:** each run opens a new browser. Chrome and Firefox get a new profile, and Safari uses its automation window.
 - **JavaScript comparison:** the test server swaps the app's Wasm module for [`js/core.js`](js/core.js), which has the same functions. The page, the worker and the MP3 decoder's Rust code stay the same. STFT time includes averaging the zoom levels, but not cutting them into tiles.
 - **First columns:** from picking the file to the start of the frame after the first columns were drawn.
-- **Memory:** macOS's physical footprint for all of the browser's processes, minus the same browser with sonogram open and no file. Readings take 0.1 to 0.25 s each, so a shorter spike can be missed.
-- **Smoothness:** the page sends itself scroll and zoom events at a fixed speed and records the time between animation frames. That covers sonogram's own work, but not trackpad or display delay.
+- **Memory:** macOS's physical footprint for all of the browser's processes, minus the same browser with spectrolite open and no file. Readings take 0.1 to 0.25 s each, so a shorter spike can be missed.
+- **Smoothness:** the page sends itself scroll and zoom events at a fixed speed and records the time between animation frames. That covers spectrolite's own work, but not trackpad or display delay.
 - **Conditions:** every run in `results/` records the app build, browser and macOS versions, test file checksum, load, power state, thermal warnings and whether the Mac was in use.
 - **Test audio:** made by [`scripts/make-wav.mjs`](../scripts/make-wav.mjs) and encoded with lame, so it is synthetic unless a file name starts with `real/`.
