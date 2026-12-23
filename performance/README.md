@@ -49,7 +49,7 @@ STFT times are in milliseconds for each minute of audio.
 - **The whole file gains less than the STFT.** With the JavaScript STFT, a 60-minute file takes 21% longer on the iPhone 17 Pro Max and 25% longer on the iPhone 15 Pro.
 - **Only the STFT and zoom levels are compared.** Both versions decode the MP3 with the same Wasm decoder, so the whole-file times don't show how long an all-JavaScript app would take.
 - **The output is the same picture.** Over five files, about 1 value in 75,000 differs, and never by more than 1 step out of 255.
-- **The JavaScript was tuned, but it isn't the fastest possible.** In a quick test outside the browser, replacing the exact logarithm with a lookup table cut its STFT time by 30% to 40%. That wasn't used, because it changes the algorithm. The Rust code could use a table too, and that hasn't been tested.
+- **The JavaScript was tuned, but it isn't the fastest possible.** In a quick test outside the browser, replacing the exact logarithm with a lookup table cut its STFT time by 30% to 40%. That wasn't used, because it changes the algorithm. The Rust code has used a table since these tests, so its times here are out of date (see the [to-do list](../TODO.md)).
 
 ### Memory
 
