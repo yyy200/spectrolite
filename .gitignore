@@ -15,3 +15,4 @@ node_modules/
 /vendor/*/target/
 /vendor/*/Cargo.lock
 /performance/decoder/target/
+/performance/decoder/wasm/

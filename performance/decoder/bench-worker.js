@@ -2,6 +2,10 @@
 import { findFrames, split } from './frames.js';
 
 const SLICE = 1024 * 1024;
+
+/** Collects samples if they will be compared. Timed runs only count them, to save memory. */
+let keep = false;
+const collect = (part) => (keep ? part : { length: part.length });
 const cores = {};
 async function load(name) {
   if (!cores[name]) {
@@ -17,7 +21,7 @@ function serial(core, bytes) {
   for (let i = 0; i < bytes.length; i += SLICE) {
     decoder.decode(bytes.subarray(i, i + SLICE));
     if (i + SLICE >= bytes.length) decoder.finish();
-    out.push(decoder.take_samples());
+    out.push(collect(decoder.take_samples()));
   }
   decoder.free();
   return out;
@@ -56,7 +60,7 @@ async function parallel(workers, bytes) {
           worker.onerror = reject;
           worker.postMessage({ index, bytes: part, drop: warmUp * samples }, [part]);
         });
-        out[index] = data.samples;
+        out[index] = collect(data.samples);
       }
     }),
   );
@@ -82,7 +86,7 @@ async function webCodecs(bytes) {
         for (let i = 0; i < n; i += 1) mono[i] = (mono[i] + right[i]) * 0.5;
       }
       audio.close();
-      out.push(mono);
+      out.push(collect(mono));
     },
     error: (error) => (failed = error),
   });
@@ -150,11 +154,16 @@ onmessage = async ({ data: { file, methods, rounds, check } }) => {
     try {
       run[method] = await prepare(method);
       results[method] = { ms: [] };
-      const warm = await run[method](bytes);
+      keep = Boolean(check);
+      const began = performance.now();
+      const out = await run[method](bytes);
+      // The first run includes the browser compiling the wasm, as in the app.
+      results[method].firstMs = (performance.now() - began) / minutes;
+      results[method].samples = out.reduce((n, part) => n + part.length, 0);
       if (check) {
-        const reference = join(serial(await load('base'), bytes));
-        results[method].check = compare(join(warm), reference);
+        results[method].check = compare(join(out), join(serial(await load('base'), bytes)));
       }
+      keep = false;
     } catch (error) {
       results[method] = { error: String(error) };
       delete run[method];
@@ -169,3 +178,6 @@ onmessage = async ({ data: { file, methods, rounds, check } }) => {
   }
   postMessage({ file, minutes, results });
 };
+
+onerror = (error) => postMessage({ error: String(error.message ?? error) });
+onunhandledrejection = (event) => postMessage({ error: String(event.reason) });
