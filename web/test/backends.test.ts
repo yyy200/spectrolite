@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { WasmStftBackend, type StftBackend, type TileBlock } from '../src/backend';
+import { drain, WasmStftBackend, type StftBackend, type TileBlock } from '../src/backend';
 import { WebGpuStftBackend } from '../src/webgpu';
 import * as core from '../src/wasm/simd/sonogram_core.js';
 import mp3Url from './fixtures/music-30s.mp3?url';
@@ -72,7 +72,7 @@ async function analyse(
 }
 
 const wasm = () => new WasmStftBackend(core, 'simd');
-const gpu = () => new WebGpuStftBackend(core, 'simd');
+const gpu = () => new WebGpuStftBackend(core, 'simd', { drain, WasmStftBackend });
 
 /** Checks every value of every column at every level. */
 function expectSame(actual: Analysis, expected: Analysis): void {

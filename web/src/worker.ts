@@ -1,5 +1,5 @@
 import { simd } from 'wasm-feature-detect';
-import { WasmStftBackend, type Core, type StftBackend } from './backend';
+import { drain, WasmStftBackend, type Core, type StftBackend } from './backend';
 import type { Layout, LoadRequest, WasmBuild, WorkerRequest, WorkerResponse } from './protocol';
 
 const SLICE_BYTES = 1024 * 1024;
@@ -55,9 +55,9 @@ async function openBackend(
 ): Promise<StftBackend> {
   // Compared here so that a build without the flag drops the import and all WebGPU code.
   if (import.meta.env.VITE_ENABLE_WEBGPU === 'true') {
-    if (requested !== 'wasm') {
+    if (requested === 'webgpu') {
       const { WebGpuStftBackend } = await import('./webgpu');
-      const backend = new WebGpuStftBackend(core, build);
+      const backend = new WebGpuStftBackend(core, build, { drain, WasmStftBackend });
       try {
         await backend.init();
         return backend;

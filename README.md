@@ -65,11 +65,12 @@ npm run build:wasm   # both wasm builds, needed once before dev
 npm run dev          # http://localhost:5173/sonogram/
 npm test             # Rust tests
 npm run build        # wasm and static site into web/dist
-npm run build:gpu    # the same with the WebGPU STFT, into web/dist-gpu
+npm run build:gpu    # the same with the WebGPU switch, into web/dist-gpu
 npm run test:browser # compares the two STFTs in Chrome
+npm run test:switch  # checks the WebGPU switch in Chrome, after build:gpu
 ```
 
-`web/dist` is a static site that must be served under `/sonogram/`. `npm run preview -w web` does that locally. Every push to `master` runs the tests and publishes the site to GitHub Pages. Pull requests get the same build without publishing.
+Both folders are static sites that must be served under `/sonogram/`. `npm run preview -w web -- --outDir dist-gpu` does that locally. Every push to `master` runs the tests and publishes `web/dist-gpu` to GitHub Pages. Pull requests get the same build without publishing.
 
 | Folder | Contents |
 | --- | --- |
@@ -80,10 +81,11 @@ npm run test:browser # compares the two STFTs in Chrome
 
 ## WebGPU
 
-An optional second STFT runs on the GPU. It is off by default, and the published site contains none of its code: CI searches `web/dist` for it on every push and pull request.
+A second STFT runs on the GPU. The switch in the header picks between it and wasm, and always starts on wasm. Switching computes the open file again and keeps the zoom and playback position.
 
-- **Turning it on:** `npm run build:gpu`, or `VITE_ENABLE_WEBGPU=true` in `web/.env.local` for `npm run dev`. See [`web/.env.example`](web/.env.example).
-- **Choosing a backend:** with the flag on, WebGPU is used if the browser offers an adapter in workers, and wasm otherwise. `?backend=wasm` or `?backend=webgpu` in the address picks one, and `?wasm=` also means wasm. A label next to the file name shows which one ran.
+- **What ran:** the label next to the switch shows it. If WebGPU fails, wasm takes over and the label says so. The switch is disabled in browsers without WebGPU.
+- **Loading:** the WebGPU code is a separate file that is only downloaded when the switch is first turned on. `?backend=webgpu` in the address starts with it on.
+- **Building without it:** the published site is `npm run build:gpu`. `npm run build` leaves out the switch and all WebGPU code, which CI checks on every push and pull request. For `npm run dev`, set `VITE_ENABLE_WEBGPU=true` in `web/.env.local`. See [`web/.env.example`](web/.env.example).
 - **How it works:** MP3 decoding and the coarser tile levels stay in wasm. The GPU gets batches of 256 windows and returns the 8-bit columns, so the tiles have the same format.
 - **If the GPU device is lost,** wasm does the rest of the file, starting after the last finished column.
 - **Accuracy:** on a sine, a chirp and an MP3, no value differs from wasm by more than 1 of 255 steps, or 0.35 dB. `npm run test:browser` checks this in the installed Chrome, and skips if it has no WebGPU.

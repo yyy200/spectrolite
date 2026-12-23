@@ -33,17 +33,34 @@ const requestedBuild = query.get('wasm');
 const build: LoadRequest['build'] =
   requestedBuild === 'simd' || requestedBuild === 'scalar' ? requestedBuild : 'auto';
 
-/** `?backend=wasm` or `?backend=webgpu` picks one. Forcing a wasm build also means wasm. */
+/** What the switch asks for. `?backend=webgpu` starts with it on. */
 let backend: LoadRequest['backend'] = 'wasm';
+/** Shows what really ran, which is wasm if WebGPU fails. */
 let backendLabel: HTMLElement | undefined;
 if (import.meta.env.VITE_ENABLE_WEBGPU === 'true') {
-  const requested = query.get('backend');
-  if (requested === 'webgpu') backend = 'webgpu';
-  else if (requested !== 'wasm' && build === 'auto') backend = 'auto';
-  backendLabel = document.createElement('p');
-  backendLabel.id = 'backend';
-  backendLabel.title = 'What computes the spectrogram';
-  byId('name').after(backendLabel);
+  if (query.get('backend') === 'webgpu' && navigator.gpu) backend = 'webgpu';
+  byId('name').insertAdjacentHTML(
+    'afterend',
+    `<p id="backend" role="status"></p>
+    <label id="backend-switch">
+      <span>wasm</span>
+      <input id="webgpu" type="checkbox" role="switch" aria-label="Use WebGPU" />
+      <span>WebGPU</span>
+    </label>`,
+  );
+  backendLabel = byId('backend');
+  const webgpu = byId<HTMLInputElement>('webgpu');
+  // Set here too, because browsers can restore the old state when a page is reloaded.
+  webgpu.checked = backend === 'webgpu';
+  webgpu.disabled = !navigator.gpu;
+  byId('backend-switch').title = navigator.gpu
+    ? 'What computes the spectrogram'
+    : 'This browser has no WebGPU';
+  webgpu.addEventListener('change', () => {
+    backend = webgpu.checked ? 'webgpu' : 'wasm';
+    // The zoom and playback position stay as they are.
+    if (file) analyse(file);
+  });
 }
 
 let file: File | undefined;
@@ -52,6 +69,8 @@ let track: { sampleRate: number; columnsPerSecond: number } | undefined;
 let renderer: Renderer | undefined;
 /** Percentage read, or undefined when nothing is loading. */
 let loading: number | undefined;
+/** True once the length is final, which it stays when the same file is analysed again. */
+let lengthKnown = false;
 
 const view = new View();
 const player = new Player(updatePlayback);
@@ -150,14 +169,18 @@ const analysis = new Analysis({
     invalidate();
   },
   backend({ name }) {
-    if (backendLabel) setText(backendLabel, name);
+    if (!backendLabel) return;
+    const failed = backend === 'webgpu' && name !== 'WebGPU';
+    setText(backendLabel, failed ? `WebGPU failed, used ${name}` : `Used ${name}`);
   },
   progress({ bytesRead, totalBytes, estimatedSamples }) {
     loading = Math.floor((bytesRead / totalBytes) * 100);
-    setLength(estimatedSamples);
+    if (lengthKnown) updateTime();
+    else setLength(estimatedSamples);
   },
   done({ samples, timings }) {
     loading = undefined;
+    lengthKnown = true;
     setLength(samples);
     const perMinute = (ms: number) => (ms / timings.minutes).toFixed(1);
     console.info(
@@ -183,18 +206,25 @@ function setLength(samples: number): void {
 function open(next: File): void {
   file = next;
   track = undefined;
-  loading = 0;
+  lengthKnown = false;
   renderer?.reset();
   view.reset();
   setReady(false);
   byId('name').textContent = file.name;
   document.title = `${file.name} | sonogram`;
   showMessage('Reading the file…');
-  if (backendLabel) backendLabel.textContent = '';
   player.load(file);
-  analysis.load(file, { build, backend });
+  analyse(file);
   updatePlayback();
   invalidate();
+}
+
+/** Computes the spectrogram. An earlier one stays on screen until the new one starts. */
+function analyse(target: File): void {
+  loading = 0;
+  if (backendLabel) backendLabel.textContent = '';
+  analysis.load(target, { build, backend });
+  updateTime();
 }
 
 fileInput.addEventListener('change', () => {

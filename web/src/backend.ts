@@ -58,3 +58,9 @@ export class WasmStftBackend implements StftBackend {
     this.analyzer.free();
   }
 }
+
+/** The parts of this file that the WebGPU backend uses. */
+export interface WasmStft {
+  drain: typeof drain;
+  WasmStftBackend: typeof WasmStftBackend;
+}

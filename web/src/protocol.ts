@@ -18,8 +18,8 @@ export interface LoadRequest {
   file: File;
   /** 'auto' checks for SIMD support. */
   build: 'auto' | WasmBuild;
-  /** 'auto' and 'webgpu' use WebGPU if the build has it and it works here. */
-  backend: 'auto' | 'wasm' | 'webgpu';
+  /** 'webgpu' falls back to wasm if the build doesn't have it or it doesn't work here. */
+  backend: 'wasm' | 'webgpu';
 }
 
 /** Sent once per block after it has been used. Keeps the worker from running far ahead. */

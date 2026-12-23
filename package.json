@@ -9,6 +9,7 @@
     "build": "npm run build:wasm && npm run build -w web",
     "build:gpu": "npm run build:wasm && npm run build:gpu -w web",
     "test": "bash scripts/cargo.sh test --manifest-path core/Cargo.toml",
-    "test:browser": "npm run test:browser -w web"
+    "test:browser": "npm run test:browser -w web",
+    "test:switch": "npm run test:switch -w web"
   }
 }

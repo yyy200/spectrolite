@@ -1,4 +1,4 @@
-import { drain, WasmStftBackend, type Core, type StftBackend, type TileBlock } from './backend';
+import type { Core, StftBackend, TileBlock, WasmStft } from './backend';
 import type { BackendName, WasmBuild } from './protocol';
 import shader from './stft.wgsl?raw';
 
@@ -88,16 +88,21 @@ export class WebGpuStftBackend implements StftBackend {
   private readonly tiles;
   private gpu: Gpu | undefined;
   private slots: Slot[] = [];
-  private fallback: WasmStftBackend | undefined;
+  private fallback: StftBackend | undefined;
   /** Columns in `tiles`. */
   private columns = 0;
   private samples = 0;
   /** Samples from the start of the next column's window. Starts with half a window of silence. */
   private pending: Float32Array<ArrayBuffer> = new Float32Array(FFT_SIZE / 2);
 
+  /**
+   * `wasm` is passed in, not imported, because the worker's main file contains it. Safari runs that
+   * file a second time if another file imports it, and then the worker does everything twice.
+   */
   constructor(
     private readonly core: Core,
     private readonly build: WasmBuild,
+    private readonly wasm: WasmStft,
   ) {
     const layout = core.layout();
     this.hop = layout.hop;
@@ -128,8 +133,8 @@ export class WebGpuStftBackend implements StftBackend {
     this.samples += pcm.length;
     await this.run();
     // Read again, because `run` can have set it.
-    return (this.fallback as WasmStftBackend | undefined)?.process(new Float32Array()) ??
-      drain(this.tiles);
+    return (this.fallback as StftBackend | undefined)?.process(new Float32Array()) ??
+      this.wasm.drain(this.tiles);
   }
 
   async finish(): Promise<Iterable<TileBlock>> {
@@ -145,7 +150,7 @@ export class WebGpuStftBackend implements StftBackend {
     }
     if (this.fallback) return this.fallback.finish();
     this.tiles.finish();
-    return drain(this.tiles);
+    return this.wasm.drain(this.tiles);
   }
 
   dispose(): void {
@@ -213,7 +218,7 @@ export class WebGpuStftBackend implements StftBackend {
     if (done < total) {
       const { core, build, columns, samples } = this;
       const analyzer = core.Analyzer.resume(this.tiles, columns, samples, this.pending);
-      this.fallback = new WasmStftBackend(core, build, analyzer);
+      this.fallback = new this.wasm.WasmStftBackend(core, build, analyzer);
     }
   }
 
