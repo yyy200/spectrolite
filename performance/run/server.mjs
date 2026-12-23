@@ -1,4 +1,4 @@
-// Serves the production build under /sonogram/, with the test scripts added to the page.
+// Serves the production build under /spectrolite/, with the test scripts added to the page.
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
@@ -15,9 +15,9 @@ const TYPES = {
 const SWAP = "export * from '/js/core.js'; export { default } from '/js/core.js';";
 
 /**
- * `scripts` are files in this folder that run in the page before sonogram does. `worker` is code to
- * run first in sonogram's worker. `handle` gets every request, and returns true if it answered.
- * With `js`, sonogram gets the JavaScript version in performance/js instead of its Wasm module. It can
+ * `scripts` are files in this folder that run in the page before spectrolite does. `worker` is code to
+ * run first in spectrolite's worker. `handle` gets every request, and returns true if it answered.
+ * With `js`, spectrolite gets the JavaScript version in performance/js instead of its Wasm module. It can
  * be a function, which is asked for every request.
  * With `tls`, a key and certificate, it uses https. `dist` is the folder with the build.
  */
@@ -42,11 +42,11 @@ export async function serve({
       let type = 'text/javascript';
       if (!body) {
         const swap = typeof js === 'function' ? js() : js;
-        const folder = swap && pathname.startsWith('/js/') ? '/js' : '/sonogram';
+        const folder = swap && pathname.startsWith('/js/') ? '/js' : '/spectrolite';
         if (!pathname.startsWith(`${folder}/`)) throw new Error('not found');
         const name = normalize(pathname.slice(folder.length)).replace(/\/$/, '/index.html');
         type = TYPES[extname(name)] ?? 'application/octet-stream';
-        if (swap && /^\/assets\/sonogram_core-.*\.js$/.test(name)) body = SWAP;
+        if (swap && /^\/assets\/spectrogram_core-.*\.js$/.test(name)) body = SWAP;
         else body = await readFile((folder === '/js' ? `${ROOT}performance/js` : dist) + name);
         if (name === '/index.html') body = body.toString().replace('<head>', `<head>${tags}`);
         else if (worker && name.startsWith('/assets/worker-')) body = `${worker}\n${body}`;
@@ -64,7 +64,7 @@ export async function serve({
     server.listen(port, host, resolve);
   });
   return {
-    url: `${tls ? 'https' : 'http'}://${host}:${server.address().port}/sonogram/`,
+    url: `${tls ? 'https' : 'http'}://${host}:${server.address().port}/spectrolite/`,
     close() {
       server.closeAllConnections();
       server.close();

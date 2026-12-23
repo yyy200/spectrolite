@@ -1,4 +1,4 @@
-// Runs in the page before sonogram's own code. It watches from outside and changes no app code.
+// Runs in the page before spectrolite's own code. It watches from outside and changes no app code.
 (() => {
   const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -50,7 +50,7 @@
   const { info } = console;
   console.info = function (...args) {
     info.apply(this, args);
-    if (!String(args[0]).startsWith('sonogram timings')) return;
+    if (!String(args[0]).startsWith('spectrolite timings')) return;
     load.result.doneMs = since();
     Object.assign(load.result, { timings: JSON.parse(args[1]) });
     load.onDone(load.result);

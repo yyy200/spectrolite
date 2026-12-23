@@ -181,7 +181,7 @@ const TESTS = {
 
 function runNative({ file }) {
   const target = `${ROOT}performance/native`;
-  const output = execFileSync(`${target}/target/release/sonogram-native-bench`, [pathOf(file), '1']);
+  const output = execFileSync(`${target}/target/release/spectrogram-native-bench`, [pathOf(file), '1']);
   return { timings: JSON.parse(output) };
 }
 

@@ -1,11 +1,11 @@
 [package]
-name = "sonogram-native-bench"
+name = "spectrogram-native-bench"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-sonogram-core = { path = "../../core" }
+spectrogram-core = { path = "../../core" }
 
 # Same as core/Cargo.toml, so that only the target differs.
 [profile.release]

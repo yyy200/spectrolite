@@ -13,8 +13,8 @@ build() {
   shift 2
   local out="$PWD/web/src/wasm/$name"
   RUSTFLAGS="$rustflags" wasm-pack build core --release --target web \
-    --out-dir "$out" --out-name sonogram_core --no-pack "$@"
-  wasm-opt -O3 "$out/sonogram_core_bg.wasm" -o "$out/sonogram_core_bg.wasm"
+    --out-dir "$out" --out-name spectrogram_core --no-pack "$@"
+  wasm-opt -O3 "$out/spectrogram_core_bg.wasm" -o "$out/spectrogram_core_bg.wasm"
 }
 
 build simd "-C target-feature=+simd128" --features simd

@@ -61,7 +61,7 @@ export function addSpeedDialog(before: HTMLElement): void {
       </p>
       <p class="caption">
         Measured in December 2026 on an Apple M5 Pro with an hour of test audio. Other devices
-        will differ. <a href="https://github.com/yyy200/sonogram/blob/master/performance/README.md"
+        will differ. <a href="https://github.com/yyy200/spectrolite/blob/master/performance/README.md"
           target="_blank" rel="noopener">All results</a>
       </p>
       <form method="dialog"><button>Close</button></form>

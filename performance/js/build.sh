@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds sonogram's MP3 decoder on its own, with the same flags as the app's SIMD build.
+# Builds spectrolite's MP3 decoder on its own, with the same flags as the app's SIMD build.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source scripts/env.sh

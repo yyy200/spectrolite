@@ -1,4 +1,4 @@
-// Measures sonogram on an iPhone over Wi-Fi: node performance/run/phone.mjs [--trial]
+// Measures spectrolite on an iPhone over Wi-Fi: node performance/run/phone.mjs [--trial]
 //
 //   --trial            a short check that everything works, saved apart from real results
 //   --model "iPhone 15 Pro"  the name saved with the results
@@ -92,7 +92,7 @@ const nameOf = ({ test, file, build, parts }) =>
   [test, file, test === 'speed' || test === 'js' ? build : '', [...new Set(parts.map((p) => p.motion))].join(' '),
     parts.length === 1 && test !== 'length' ? `round ${parts[0].round}` : ''].filter(Boolean).join(' ');
 
-/** Runs in sonogram's worker. Lets the longest files be read from the Mac piece by piece. */
+/** Runs in spectrolite's worker. Lets the longest files be read from the Mac piece by piece. */
 const WORKER = `addEventListener('message', ({ data }) => {
   const [kind, name, size] = data.type === 'load' ? data.file.name.split('|') : [];
   if (kind !== 'remote') return;
@@ -119,7 +119,7 @@ function localAddress() {
 }
 
 /**
- * From iOS 27, Safari runs plain http pages without its compiler, which makes sonogram about 50 times
+ * From iOS 27, Safari runs plain http pages without its compiler, which makes spectrolite about 50 times
  * slower than on its real https site. So this makes a certificate for the Mac's address. Safari warns
  * about it once, because nobody has vouched for it. It is kept, so that continuing needs no new one.
  */
@@ -131,7 +131,7 @@ function certificate(host) {
   if (!existsSync(cert) || Date.now() - statSync(cert).mtimeMs > (DAYS - 1) * 86_400_000) {
     execFileSync('openssl', [
       'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', String(DAYS),
-      '-subj', '/CN=sonogram performance test', '-addext', `subjectAltName=IP:${host}`,
+      '-subj', '/CN=spectrolite performance test', '-addext', `subjectAltName=IP:${host}`,
       '-addext', 'extendedKeyUsage=serverAuth', '-keyout', key, '-out', cert,
     ], { stdio: 'ignore' });
   }
@@ -283,7 +283,7 @@ async function main() {
   async function handle(request, response, pathname) {
     if (pathname === '/js/core.js' && queue.length) queue[0].swapped = true;
     if (pathname === '/') {
-      response.writeHead(302, { location: '/sonogram/?wasm=simd' }).end();
+      response.writeHead(302, { location: '/spectrolite/?wasm=simd' }).end();
       return true;
     }
     const file = pathname.match(/^\/files\/([\w-]+)$/)?.[1];
@@ -330,7 +330,7 @@ async function main() {
     server.close();
     process.exit();
   });
-  console.log(`${total} jobs to do. On the phone, open this address in Safari:\n\n  ${server.url.replace('sonogram/', '')}\n`);
+  console.log(`${total} jobs to do. On the phone, open this address in Safari:\n\n  ${server.url.replace('spectrolite/', '')}\n`);
   console.log('Safari will warn that the connection is not private. Tap Show Details, then visit this website.\n');
 }
 
