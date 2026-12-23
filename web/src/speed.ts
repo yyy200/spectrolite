@@ -53,7 +53,7 @@ export function addSpeedDialog(before: HTMLElement): void {
       ).join('')}
       <p>
         <b>Whole files gain less,</b> because reading the MP3 takes time too. In Chrome, an
-        hour of audio takes 4.9 s with the JavaScript version, 3.2 s with wasm SIMD and 2.7 s with WebGPU.
+        hour of audio takes 3.4 s with wasm without SIMD, 2.1 s with wasm SIMD and 1.6 s with WebGPU.
       </p>
       <p>
         <b>On phones,</b> these versions haven't been measured yet.

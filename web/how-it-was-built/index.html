@@ -19,8 +19,8 @@
         times as fast.
       </p>
       <p class="caption">
-        The bars show the time to compute the spectrogram for one minute of audio. Shorter is faster, and all
-        bars share one scale.
+        The bars show the time to compute the spectrogram for one minute of audio, or to read the MP3 in the last
+        step. Shorter is faster, and all bars share one scale.
       </p>
       <ol>
         <li>
@@ -179,12 +179,54 @@
             </tbody>
           </table>
         </li>
+        <li>
+          <h2>Faster MP3 reading</h2>
+          <p>
+            Before it can compute a spectrogram, the app has to decode the MP3. It used to decode the left and right
+            channels separately and then average them. Now it averages them partway through, so the slowest steps
+            run once instead of twice. These bars show the time to decode one minute of audio with wasm SIMD.
+          </p>
+          <table>
+            <caption>Chrome</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">Reading, before</th>
+                <td><span class="bar" style="width: 78.0%"></span></td>
+                <td>33.4 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">Reading, after</th>
+                <td><span class="bar" style="width: 36.0%"></span></td>
+                <td>15.4 ms</td>
+                <td><b>2.2× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Safari</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">Reading, before</th>
+                <td><span class="bar" style="width: 82.7%"></span></td>
+                <td>35.4 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">Reading, after</th>
+                <td><span class="bar" style="width: 43.7%"></span></td>
+                <td>18.7 ms</td>
+                <td><b>1.9× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
       </ol>
       <section>
         <h2>Opening an hour of audio</h2>
         <p>
-          The whole wait shrinks less than the bars above, because the app also has to read the MP3. That’s now
-          the largest part of it.
+          The whole wait shrinks less than the bars above, because the app also has to read the MP3. The last
+          step made that part about twice as fast.
         </p>
         <table class="summary">
           <thead>
@@ -215,11 +257,21 @@
               <td>3.15 s</td>
               <td>3.39 s</td>
             </tr>
+            <tr>
+              <th scope="row"><span class="number">5</span>wasm SIMD, faster reading</th>
+              <td>2.08 s</td>
+              <td>2.42 s</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="number">5</span>WebGPU <span class="beta">beta</span>, faster reading</th>
+              <td>1.60 s</td>
+              <td>1.96 s</td>
+            </tr>
           </tbody>
         </table>
       </section>
       <p class="caption">
-        Measured on an Apple M5 Pro Mac with an hour of test audio. The times with the table come from a later run
+        Measured on an Apple M5 Pro Mac with an hour of test audio. The times for steps 4 and 5 come from later runs
         with the same file on the same Mac. Other devices will differ.
         <a href="https://github.com/yyy200/spectrolite/blob/master/performance/README.md">All results</a>
       </p>

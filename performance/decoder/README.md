@@ -17,9 +17,11 @@ Decoding only, in milliseconds for each minute of audio. Medians of 5 runs for t
 - Workers were started before the clock. With the whole file already in memory, they show what splitting can gain, not what the app would. In the app, the STFT and reading the file add to this.
 - WebCodecs got one chunk for each MP3 frame. It hands over both channels, which are then averaged in JavaScript.
 - Every method gave the same samples as before to within 0.0000004, except Safari's WebCodecs, which was within 0.00003. This was checked on the 30-second fixture in both browsers and on a 1-minute file in Chrome.
-- Not tested: phones, Firefox, real music, and the app itself with the new decoder.
+- Not tested: phones, Firefox, and real music.
 
 What changed in Symphonia is in [`vendor/symphonia-bundle-mp3/README.md`](../../vendor/symphonia-bundle-mp3/README.md).
+
+The whole app with the new decoder is in [the performance README](../README.md#with-the-faster-mp3-decoder).
 
 ## Running
 
@@ -35,4 +37,10 @@ node performance/decoder/bench.mjs chrome time 5 performance/files/60min.mp3
 
 ```bash
 bash scripts/cargo.sh run --release --manifest-path performance/decoder/Cargo.toml -- compare <file.mp3>
+```
+
+To time whole files in two builds of the app, made with `npm run build:gpu`:
+
+```bash
+node performance/decoder/app.mjs 5 <old dist-gpu> web/dist-gpu <results.jsonl>
 ```

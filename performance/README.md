@@ -66,6 +66,21 @@ On 23 December 2026, both versions got a lookup table in place of the logarithm.
 - **Both versions gained, and Wasm with SIMD gained most.** Its STFT time fell by about half, and the JavaScript one by 26% to 28%.
 - **JavaScript now takes 2.9 times as long as Wasm with SIMD in Chrome,** and 1.9 times in Safari.
 
+#### With the faster MP3 decoder
+
+Later on 23 December 2026, the app got a [changed MP3 decoder](decoder/README.md). Both versions of the app loaded the 60-minute file 5 times for each case, in random order and with a new browser each time. The older version already had the lookup table. The rest of this page is from before the change.
+
+| 60-minute file | Chrome, before | Chrome, after | Safari, before | Safari, after |
+| --- | ---: | ---: | ---: | ---: |
+| Whole file, Wasm without SIMD (scalar) | 4.80 s | 3.41 s | 5.65 s | 4.01 s |
+| Whole file, Wasm with SIMD | 3.17 s | 2.08 s | 3.42 s | 2.42 s |
+| Whole file, WebGPU | 2.72 s | 1.60 s | 2.95 s | 1.96 s |
+| Decoding, Wasm with SIMD | 33.4 ms | 15.4 ms | 35.4 ms | 18.7 ms |
+
+- **Whole files finish 29% to 41% sooner.** Decoding takes about half the time, in milliseconds for each minute of audio, and the STFT takes the same.
+- **The test file suits the change.** It is entirely mid-side stereo. A short plain stereo clip took about a third less time to decode.
+- The raw data is in [`decoder/app-results.jsonl`](decoder/app-results.jsonl).
+
 ### Memory
 
 ![Peak memory added by 1, 2, 3 and 4-hour files](charts/memory.svg)
