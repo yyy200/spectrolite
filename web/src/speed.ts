@@ -1,10 +1,10 @@
 /**
  * Medians for a 60-minute MP3 on the Mac, from performance/results/mac/README.md: WebGPU from the
- * `backends` table and the others from the `js` table. Milliseconds per minute of audio.
+ * `backends` table and the others from the `panel` table. Milliseconds per minute of audio.
  */
 const RESULTS = [
-  { browser: 'Chrome', javascript: 57.7, scalar: 43.2, simd: 30.7, webgpu: 7.5 },
-  { browser: 'Safari', javascript: 40.5, scalar: 42.2, simd: 28.9, webgpu: 8.1 },
+  { browser: 'Chrome', javascript: 42.7, scalar: 26.9, simd: 14.8, webgpu: 7.5 },
+  { browser: 'Safari', javascript: 29.0, scalar: 27.6, simd: 15.0, webgpu: 8.1 },
 ];
 /** All bars share one scale. */
 const LONGEST = Math.max(...RESULTS.flatMap(({ javascript, scalar }) => [javascript, scalar]));
@@ -53,11 +53,10 @@ export function addSpeedDialog(before: HTMLElement): void {
       ).join('')}
       <p>
         <b>Whole files gain less,</b> because reading the MP3 takes time too. In Chrome, an
-        hour of audio takes 5.9 s with the JavaScript version, 4.1 s with wasm SIMD and 2.7 s with WebGPU.
+        hour of audio takes 4.9 s with the JavaScript version, 3.2 s with wasm SIMD and 2.7 s with WebGPU.
       </p>
       <p>
-        <b>On phones,</b> wasm SIMD is 1.5× as fast as JavaScript on an iPhone 17 Pro Max and 1.6× on
-        an iPhone 15 Pro. WebGPU hasn't been measured on phones yet.
+        <b>On phones,</b> these versions haven't been measured yet.
       </p>
       <p class="caption">
         Measured in December 2026 on an Apple M5 Pro with an hour of test audio. Other devices

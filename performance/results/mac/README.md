@@ -75,6 +75,19 @@ The `js` build has the STFT and zoom levels in JavaScript, and the MP3 decoder i
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | native | 10min | 23.7 (23.7 to 23.8) | 17.6 (17.6 to 17.7) |  | 0.43 (0.43 to 0.44) | 10 | 0 |
 
+## panel
+
+The speeds in the app's "How fast?" panel, measured on 23 December 2026 after both versions got a lookup table for the logarithm. The other tables here are from before that.
+
+| Browser | File | Build | Decode, ms per minute | STFT, ms per minute | First columns, ms | Whole file, s | Runs | Mac in use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chrome 159 | 60min | js | 32.9 (32.8 to 33.2) | 42.7 (42.2 to 43.1) | 111 (110 to 111) | 4.90 (4.87 to 4.94) | 5 | 0 |
+| chrome 159 | 60min | scalar | 48.5 (48.1 to 48.7) | 26.9 (26.9 to 27.0) | 147 (145 to 148) | 4.80 (4.78 to 4.82) | 5 | 0 |
+| chrome 159 | 60min | simd | 33.1 (32.9 to 33.5) | 14.8 (14.7 to 14.9) | 85 (84 to 86) | 3.15 (3.13 to 3.18) | 5 | 0 |
+| safari 26 | 60min | js | 34.1 (33.7 to 34.2) | 29.0 (28.8 to 29.3) | 158 (157 to 162) | 4.27 (4.27 to 4.31) | 5 | 0 |
+| safari 26 | 60min | scalar | 59.5 (59.0 to 59.7) | 27.6 (27.6 to 27.7) | 188 (176 to 205) | 5.64 (5.63 to 5.68) | 5 | 0 |
+| safari 26 | 60min | simd | 35.5 (35.3 to 35.6) | 15.0 (15.0 to 15.0) | 156 (155 to 156) | 3.39 (3.35 to 3.50) | 5 | 0 |
+
 ## reopen
 
 | Browser | File | Settled after file 1, MB | Settled after file 2, MB | Settled after file 3, MB | Settled after file 4, MB | Settled after file 5, MB | Runs | Mac in use |

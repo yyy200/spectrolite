@@ -103,6 +103,7 @@ Time to compute the STFT, in milliseconds per minute of audio, and to finish the
 | Safari 26.6 | 60 min | 41.5 | 29.0 | **8.1** | 4.25 s | **2.95 s** |
 
 - **WebGPU is faster than wasm SIMD in every case:** the STFT takes 68% to 77% less time.
+- **The wasm times are from before its lookup table.** With it, the wasm SIMD STFT takes 14.8 ms in Chrome and 15.0 ms in Safari for the 60-minute file, and the whole file 3.15 s and 3.39 s. WebGPU is still ahead, by less. See the [newer results](performance/README.md#with-a-lookup-table).
 - **Whole files gain less,** 14% to 34%, because MP3 decoding stays in wasm. With WebGPU it is most of the remaining time.
 - **Conditions:** 23 December 2026, on the same Mac and synthetic audio as below. Medians of 10 loads each, in random order, with a new page for every load. Phones and other GPUs have not been measured. The [full results](performance/results/mac/README.md#backends) have the spread.
 
@@ -124,7 +125,7 @@ Measured from 21 to 23 December 2026 with a 60-minute MP3. Each time and memory 
 - **Memory:** this is the main limit. On the Mac, an hour adds 0.7 to 1.2 GB depending on the browser, and four hours add 2.1 to 2.5 GB.
 - **Long files on phones:** both iPhones loaded 3 hours. The 17 Pro Max failed at 4 hours and the iPhone 15 Pro at 6, most likely because they ran out of memory.
 - **WebAssembly or JavaScript:** the same STFT in plain JavaScript takes 1.4 to 1.9 times as long as the SIMD build on the Mac, depending on the browser, and 1.5 to 1.6 times on the iPhones. In Safari, on the Mac and the phones, Wasm without SIMD is about as fast as JavaScript. MP3 decoding hasn't been compared yet.
-  - **Caveat:** neither version is the fastest possible. When these were measured, both computed an exact logarithm for every value. The Rust code now uses a lookup table, which about halves its STFT time with SIMD. In a quick test outside the browser, a table cut the JavaScript STFT time by 30% to 40%. Measuring both again is on the [to-do list](TODO.md).
+  - **Since then,** both versions got a lookup table for the logarithm. On the Mac, the JavaScript STFT now takes 2.9 times as long as the SIMD build in Chrome and 1.9 times in Safari, and the SIMD build finishes an hour of audio in 3.2 s and 3.4 s. The [newer results](performance/README.md#with-a-lookup-table) have the details. The other figures in this section are from before the change.
 - **SIMD:** the SIMD build finishes an hour of audio 28% to 38% sooner than the scalar one.
 
 **Test conditions:** Apple M5 Pro with 24 GB of memory, macOS 26.6.2, on mains power and otherwise not in use, and two iPhones with Safari 27.2. The file is synthetic audio at 192 kbps, 44.1 kHz stereo. Slower computers and Android phones have not been measured.

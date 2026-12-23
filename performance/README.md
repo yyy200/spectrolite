@@ -49,7 +49,22 @@ STFT times are in milliseconds for each minute of audio.
 - **The whole file gains less than the STFT.** With the JavaScript STFT, a 60-minute file takes 21% longer on the iPhone 17 Pro Max and 25% longer on the iPhone 15 Pro.
 - **Only the STFT and zoom levels are compared.** Both versions decode the MP3 with the same Wasm decoder, so the whole-file times don't show how long an all-JavaScript app would take.
 - **The output is the same picture.** Over five files, about 1 value in 75,000 differs, and never by more than 1 step out of 255.
-- **The JavaScript was tuned, but it isn't the fastest possible.** In a quick test outside the browser, replacing the exact logarithm with a lookup table cut its STFT time by 30% to 40%. That wasn't used, because it changes the algorithm. The Rust code has used a table since these tests, so its times here are out of date (see the [to-do list](../TODO.md)).
+- **The JavaScript was tuned, but it isn't the fastest possible.** In a quick test outside the browser, replacing the exact logarithm with a lookup table cut its STFT time by 30% to 40%. Both versions got one after these tests, as the next section shows.
+
+#### With a lookup table
+
+On 23 December 2026, both versions got a lookup table in place of the logarithm. The Wasm output is still exactly the same, and the JavaScript output is still within 1 step of 255. These newer times are the ones in the app's "How fast?" panel. The rest of this page is from before the change, including everything about Firefox and the iPhones.
+
+| 60-minute file | Mac, Chrome | Mac, Safari |
+| --- | ---: | ---: |
+| STFT, Wasm with SIMD | 14.8 ms | 15.0 ms |
+| STFT, Wasm without SIMD (scalar) | 26.9 ms | 27.6 ms |
+| STFT, JavaScript | 42.7 ms | 29.0 ms |
+| Whole file, all Wasm with SIMD | 3.15 s | 3.39 s |
+| Whole file, JavaScript STFT | 4.90 s | 4.27 s |
+
+- **Both versions gained, and Wasm with SIMD gained most.** Its STFT time fell by about half, and the JavaScript one by 26% to 28%.
+- **JavaScript now takes 2.9 times as long as Wasm with SIMD in Chrome,** and 1.9 times in Safari.
 
 ### Memory
 
@@ -152,6 +167,7 @@ The scripts test the production build in `web/dist` without changing it. A small
 | `node performance/run/suite.mjs variety` | Load speed for other bitrates, sample rates, mono, and any MP3s in `performance/files/real/` | Chrome |
 | `node performance/run/suite.mjs backends` | The same as `speed` for the wasm, wasm SIMD and WebGPU STFT. Needs `npm run build:gpu` first | Chrome, Safari |
 | `node performance/run/suite.mjs js` | Load speed with the JavaScript STFT, next to both Wasm builds, for 10 and 60 minutes | All |
+| `node performance/run/suite.mjs panel` | The same as `js` for the 60-minute file only, for the app's "How fast?" panel | Chrome, Safari |
 | `node performance/run/suite.mjs native` | The same Rust code without a browser | None |
 
 The JavaScript comparison needs its decoder built first. The second command checks that both versions give the same output:
@@ -208,7 +224,7 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 
 ## Method
 
-- **Repeats:** 10 runs for speed, variety, native and backends, 5 for memory, smoothness and the JavaScript comparison. Each round covers every case in a new random order.
+- **Repeats:** 10 runs for speed, variety, native and backends, 5 for memory, smoothness, the JavaScript comparison and the panel. Each round covers every case in a new random order.
 - **Repeated backend runs:** 35 loads that overlapped with someone using the Mac were replaced, whatever their times. So were 3 Safari loads that couldn't read the file, with wasm and WebGPU alike. That Safari had opened about 180 automated sessions and logged that it couldn't get access to more files. Restarting it fixed this.
 - **Fresh start:** each run opens a new browser. Chrome and Firefox get a new profile, and Safari uses its automation window.
 - **JavaScript comparison:** the test server swaps the app's Wasm module for [`js/core.js`](js/core.js), which has the same functions. The page, the worker and the MP3 decoder's Rust code stay the same. STFT time includes averaging the zoom levels, but not cutting them into tiles.
