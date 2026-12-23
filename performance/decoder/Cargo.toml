@@ -1,0 +1,24 @@
+[package]
+name = "decoder-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Compares the app's MP3 decoder with unmodified Symphonia: output and time"
+
+[dependencies]
+sonogram-core = { path = "../../core", default-features = false }
+symphonia = { version = "0.5", default-features = false, features = ["mp3"] }
+
+[features]
+default = ["pow2", "huffman", "mono", "vector"]
+pow2 = ["sonogram-core/pow2"]
+huffman = ["sonogram-core/huffman"]
+mono = ["sonogram-core/mono"]
+vector = ["sonogram-core/vector"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+debug = 1

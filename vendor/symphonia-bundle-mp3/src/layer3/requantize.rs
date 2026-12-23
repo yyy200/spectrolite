@@ -20,9 +20,34 @@ use lazy_static::lazy_static;
 use log::debug;
 
 lazy_static! {
+    /// 2^(0.25 * (i - POW2_BIAS)), for every exponent that requantization can ask for.
+    static ref POW2_QUARTERS: [f32; 512] = {
+        let mut pow2 = [0f32; 512];
+        for (i, pow2) in pow2.iter_mut().enumerate() {
+            *pow2 = f64::powf(2.0, 0.25 * f64::from(i as i32 - POW2_BIAS)) as f32;
+        }
+        pow2
+    };
+}
+
+/// The smallest exponent is -210 of global gain, -56 of subblock gain and -136 of scale factors.
+const POW2_BIAS: i32 = 448;
+
+/// 2^(0.25 * e)
+#[inline(always)]
+fn pow2_quarters(e: i32) -> f32 {
+    if cfg!(feature = "pow2") {
+        POW2_QUARTERS[(e + POW2_BIAS) as usize & 511]
+    }
+    else {
+        f64::powf(2.0, 0.25 * f64::from(e)) as f32
+    }
+}
+
+lazy_static! {
     /// Lookup table for computing x(i) = s(i)^(4/3) where s(i) is a decoded Huffman sample. The
     /// value of s(i) is bound between 0..8207.
-    static ref REQUANTIZE_POW43: [f32; 8207] = {
+    pub(super) static ref REQUANTIZE_POW43: [f32; 8207] = {
         // It is wasteful to initialize to 0.. however, Symphonia policy is to limit unsafe code to
         // only symphonia-core.
         //
@@ -281,7 +306,7 @@ fn requantize_long(channel: &GranuleChannel, bands: &[usize], buf: &mut [f32; 57
         // Calculate 2^(0.25*A) * 2^(-B). This can be rewritten as 2^{ 0.25 * (A - 4 * B) }.
         // Since scalefac_shift was multiplies by 4 above, the final equation becomes
         // 2^{ 0.25 * (A - B) }.
-        let pow2ab = f64::powf(2.0, 0.25 * f64::from(a - b)) as f32;
+        let pow2ab = pow2_quarters(a - b);
 
         // Calculate the ending sample index for the scale-factor band, clamping it to the length of
         // the sample buffer.
@@ -344,7 +369,7 @@ fn requantize_short(
         // Calculate 2^(0.25*A) * 2^(-B). This can be rewritten as 2^{ 0.25 * (A - 4 * B) }.
         // Since scalefac_shift multiplies by 4 above, the final equation becomes
         // 2^{ 0.25 * (A - B) }.
-        let pow2ab = f64::powf(2.0, 0.25 * f64::from(a[i % 3] - b)) as f32;
+        let pow2ab = pow2_quarters(a[i % 3] - b);
 
         // Clamp the ending sample index to the rzero sample index. Since samples starting from
         // rzero are 0, there is no point in requantizing them.

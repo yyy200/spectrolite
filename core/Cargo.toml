@@ -10,12 +10,20 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 # Turned on only for the SIMD build, together with -C target-feature=+simd128.
+default = ["fast-mp3"]
+fast-mp3 = ["pow2", "huffman", "mono", "vector"]
+pow2 = ["symphonia-bundle-mp3/pow2"]
+huffman = ["symphonia-bundle-mp3/huffman"]
+mono = ["symphonia-bundle-mp3/mono"]
+vector = ["symphonia-bundle-mp3/vector"]
 simd = ["realfft/wasm_simd", "rustfft/wasm_simd"]
 
 [dependencies]
 realfft = "3"
 rustfft = "6"
-symphonia = { version = "0.5", default-features = false, features = ["mp3"] }
+symphonia-core = "0.5"
+# Symphonia's MP3 decoder with local changes, see its README.md.
+symphonia-bundle-mp3 = { path = "../vendor/symphonia-bundle-mp3", default-features = false, features = ["mp3"] }
 wasm-bindgen = "0.2"
 
 [profile.release]

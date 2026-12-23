@@ -9,13 +9,13 @@ use std::fmt;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::{Arc, Mutex};
 
-use symphonia::core::audio::{AudioBufferRef, Signal};
-use symphonia::core::codecs::{Decoder, DecoderOptions};
-use symphonia::core::errors::Error as SymphoniaError;
-use symphonia::core::formats::{FormatOptions, FormatReader};
-use symphonia::core::io::{MediaSource, MediaSourceStream};
-use symphonia::default::codecs::MpaDecoder;
-use symphonia::default::formats::MpaReader;
+use symphonia_core::audio::{AudioBufferRef, Signal};
+use symphonia_core::codecs::{Decoder, DecoderOptions};
+use symphonia_core::errors::Error as SymphoniaError;
+use symphonia_core::formats::{FormatOptions, FormatReader};
+use symphonia_core::io::{MediaSource, MediaSourceStream};
+use symphonia_bundle_mp3::MpaDecoder;
+use symphonia_bundle_mp3::MpaReader;
 
 /// Queue level below which the reader waits. The largest MPEG audio frame is under 3 KB.
 const LOW_WATER: usize = 16 * 1024;

@@ -171,7 +171,7 @@ pub const SFB_MIXED_BANDS: [&[usize]; 9] = [
 /// the switch point are long bands.
 pub const SFB_MIXED_SWITCH_POINT: [usize; 9] = [8, 8, 8, 6, 6, 6, 6, 6, 3];
 
-#[derive(Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq)]
 pub enum BlockType {
     // Default case when window switching is off. Also the normal case when window switching is
     // on. Granule contains one long block.

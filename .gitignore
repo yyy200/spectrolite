@@ -12,3 +12,6 @@ node_modules/
 /performance/native/target/
 /performance/js/wasm/
 /performance/js/decoder/target/
+/vendor/*/target/
+/vendor/*/Cargo.lock
+/performance/decoder/target/

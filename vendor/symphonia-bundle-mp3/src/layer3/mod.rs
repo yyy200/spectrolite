@@ -14,11 +14,17 @@ use symphonia_core::io::{BitReaderLtr, BufReader, ReadBitsLtr, ReadBytes};
 mod bitstream;
 mod codebooks;
 mod common;
+#[cfg(feature = "huffman")]
+mod huffman;
 mod hybrid_synthesis;
 mod requantize;
 mod stereo;
+#[cfg(feature = "vector")]
+mod vector;
 
-use crate::{common::*, synthesis};
+use crate::common::*;
+#[cfg(not(feature = "vector"))]
+use crate::synthesis;
 
 use common::BlockType;
 
@@ -251,19 +257,42 @@ impl fmt::Debug for GranuleChannel {
     }
 }
 
+/// Whether the average of left and right is just the scaled mid channel, so that the side channel
+/// doesn't have to be decoded. Without the `mono` feature it always has to be.
+fn is_mid_only(header: &FrameHeader, granule: &Granule) -> bool {
+    cfg!(feature = "mono")
+        && granule.channels[0].block_type == granule.channels[1].block_type
+        && matches!(
+            header.channel_mode,
+            ChannelMode::JointStereo(Mode::Layer3 { mid_side: true, intensity: false })
+        )
+}
+
 pub struct Layer3 {
-    pub samples: [[[f32; 576]; 2]; 2],
-    pub overlap: [[[f32; 18]; 32]; 2],
-    pub synthesis: [synthesis::SynthesisState; 2],
-    pub resevoir: BitResevoir,
+    samples: [[[f32; 576]; 2]; 2],
+    #[cfg(not(feature = "vector"))]
+    overlap: [[[f32; 18]; 32]; 2],
+    #[cfg(not(feature = "vector"))]
+    synthesis: [synthesis::SynthesisState; 2],
+    #[cfg(feature = "vector")]
+    overlap: [[f32; 32]; 18],
+    #[cfg(feature = "vector")]
+    synthesis: vector::Synthesis,
+    resevoir: BitResevoir,
 }
 
 impl Layer3 {
     pub fn new() -> Self {
         Self {
             samples: [[[0f32; 576]; 2]; 2],
+            #[cfg(not(feature = "vector"))]
             overlap: [[[0f32; 18]; 32]; 2],
+            #[cfg(not(feature = "vector"))]
             synthesis: Default::default(),
+            #[cfg(feature = "vector")]
+            overlap: [[0f32; 32]; 18],
+            #[cfg(feature = "vector")]
+            synthesis: vector::Synthesis::new(),
             resevoir: BitResevoir::new(),
         }
     }
@@ -302,6 +331,16 @@ impl Layer3 {
             }
 
             for ch in 0..header.n_channels() {
+                // Only the mid channel is needed for the average of left and right.
+                if ch == 1 && is_mid_only(header, &frame_data.granules[gr]) {
+                    part2_3_begin +=
+                        usize::from(frame_data.granules[gr].channels[ch].part2_3_length);
+                    if part2_3_begin > main_data.len() * 8 {
+                        return decode_error("mpa: invalid main_data length");
+                    }
+                    continue;
+                }
+
                 let byte_index = part2_3_begin >> 3;
 
                 // Create a bit reader at the expected starting bit position.
@@ -344,6 +383,15 @@ impl Layer3 {
 
                 // Decode the Huffman coded spectral samples and get the starting index of the rzero
                 // partition.
+                #[cfg(feature = "huffman")]
+                let huffman_result = huffman::read_huffman_samples(
+                    main_data,
+                    part2_3_begin + part2_len as usize,
+                    &frame_data.granules[gr].channels[ch],
+                    part3_len,
+                    &mut self.samples[gr][ch],
+                );
+                #[cfg(not(feature = "huffman"))]
                 let huffman_result = requantize::read_huffman_samples(
                     &mut bs,
                     &frame_data.granules[gr].channels[ch],
@@ -418,6 +466,122 @@ impl Layer for Layer3 {
             }
         }
 
+        #[cfg(feature = "mono")]
+        return self.render_mono(header, &mut frame_data, out);
+
+        #[cfg(not(feature = "mono"))]
+        self.render(header, &mut frame_data, out)
+    }
+}
+
+impl Layer3 {
+    /// Turns the decoded samples into the average of the channels.
+    ///
+    /// Every step after stereo decoding is linear, so the channels can be added up before the
+    /// IMDCT and the synthesis, which then run once instead of twice. The only difference is that
+    /// samples beyond full scale aren't clipped, which Symphonia does for each channel.
+    #[cfg(feature = "mono")]
+    fn render_mono(
+        &mut self,
+        header: &FrameHeader,
+        frame_data: &mut FrameData,
+        out: &mut AudioBuffer<f32>,
+    ) -> Result<()> {
+        let n_granules = header.n_granules();
+        #[cfg(feature = "vector")]
+        let mut slots = [[0f32; 32]; 36];
+
+        for gr in 0..n_granules {
+            let granule = &mut frame_data.granules[gr];
+            let samples = &mut self.samples[gr];
+
+            requantize::requantize(header, &granule.channels[0], &mut samples[0]);
+
+            // The second channel, if it can't be added before the IMDCT.
+            let mut separate = false;
+            if is_mid_only(header, granule) {
+                let rzero = granule.channels[0].rzero;
+                for x in &mut samples[0][..rzero] {
+                    *x *= std::f32::consts::FRAC_1_SQRT_2;
+                }
+            }
+            else if header.n_channels() == 2 {
+                requantize::requantize(header, &granule.channels[1], &mut samples[1]);
+                stereo::stereo(header, granule, samples)?;
+
+                let (first, second) = samples.split_at_mut(1);
+                separate = granule.channels[0].block_type != granule.channels[1].block_type;
+                if separate {
+                    first[0].iter_mut().chain(&mut second[0]).for_each(|x| *x *= 0.5);
+                }
+                else {
+                    for (a, b) in first[0].iter_mut().zip(&second[0]) {
+                        *a = (*a + *b) * 0.5;
+                    }
+                    let rzero = granule.channels[0].rzero.max(granule.channels[1].rzero);
+                    granule.channels[0].rzero = rzero;
+                }
+            }
+
+            out.render_reserved(Some(576));
+
+            for ch in 0..=separate as usize {
+                hybrid_synthesis::reorder(header, &mut granule.channels[ch], &mut samples[ch]);
+                hybrid_synthesis::antialias(&mut granule.channels[ch], &mut samples[ch]);
+            }
+
+            #[cfg(feature = "vector")]
+            {
+                let slots = &mut slots[18 * gr..18 * gr + 18];
+                vector::hybrid(&granule.channels[0], &samples[0], &mut self.overlap, slots);
+                if separate {
+                    let mut overlap = [[0f32; 32]; 18];
+                    let mut more = [[0f32; 32]; 18];
+                    vector::hybrid(&granule.channels[1], &samples[1], &mut overlap, &mut more);
+                    add(slots, &more);
+                    add(&mut self.overlap, &overlap);
+                }
+            }
+            #[cfg(not(feature = "vector"))]
+            {
+                let (first, second) = samples.split_at_mut(1);
+                hybrid_synthesis::hybrid_synthesis(
+                    &granule.channels[0],
+                    &mut self.overlap[0],
+                    &mut first[0],
+                );
+                if separate {
+                    let mut overlap = [[0f32; 18]; 32];
+                    hybrid_synthesis::hybrid_synthesis(
+                        &granule.channels[1],
+                        &mut overlap,
+                        &mut second[0],
+                    );
+                    first[0].iter_mut().zip(&second[0]).for_each(|(a, b)| *a += *b);
+                    add(&mut self.overlap[0], &overlap);
+                }
+                hybrid_synthesis::frequency_inversion(&mut first[0]);
+                synthesis::synthesis(
+                    &mut self.synthesis[0],
+                    18,
+                    &first[0],
+                    &mut out.chan_mut(0)[gr * 576..(gr + 1) * 576],
+                );
+            }
+        }
+
+        #[cfg(feature = "vector")]
+        self.synthesis.run(&slots[..18 * n_granules], &mut out.chan_mut(0)[..576 * n_granules]);
+        Ok(())
+    }
+
+    #[cfg(not(feature = "mono"))]
+    fn render(
+        &mut self,
+        header: &FrameHeader,
+        frame_data: &mut FrameData,
+        out: &mut AudioBuffer<f32>,
+    ) -> Result<()> {
         for gr in 0..header.n_granules() {
             let granule = &mut frame_data.granules[gr];
 
@@ -474,5 +638,12 @@ impl Layer for Layer3 {
         }
 
         Ok(())
+    }
+}
+
+#[cfg(feature = "mono")]
+fn add<const N: usize>(sum: &mut [[f32; N]], more: &[[f32; N]]) {
+    for (sum, more) in sum.iter_mut().zip(more) {
+        sum.iter_mut().zip(more).for_each(|(a, b)| *a += *b);
     }
 }

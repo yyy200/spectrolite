@@ -48,6 +48,11 @@ default = [
 mp1 = []
 mp2 = []
 mp3 = []
+# Local changes, see README.md. Each can be turned off to measure it on its own.
+pow2 = []
+huffman = []
+mono = []
+vector = ["mono"]
 
 [lib]
 name = "symphonia_bundle_mp3"

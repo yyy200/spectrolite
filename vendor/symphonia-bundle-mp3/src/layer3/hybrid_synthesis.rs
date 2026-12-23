@@ -50,7 +50,7 @@ lazy_static! {
     /// W[12..18] = 1.0
     /// W[18..36] = sin(PI/36.0 * (i + 0.5))
     /// ```
-    static ref IMDCT_WINDOWS: [[f32; 36]; 4] = {
+    pub(super) static ref IMDCT_WINDOWS: [[f32; 36]; 4] = {
         const PI_36: f64 = f64::consts::PI / 36.0;
         const PI_12: f64 = f64::consts::PI / 12.0;
 
@@ -355,7 +355,7 @@ pub(super) fn hybrid_synthesis(
 
 /// Performs the 12-point IMDCT, and windowing for each of the 3 short windows of a short block, and
 /// then overlap-adds the result.
-fn imdct12_win(x: &mut [f32; 18], window: &[f32; 36], overlap: &mut [f32; 18]) {
+pub(super) fn imdct12_win(x: &mut [f32; 18], window: &[f32; 36], overlap: &mut [f32; 18]) {
     let cos12: &[[f32; 6]; 6] = &IMDCT_HALF_COS_12;
 
     let mut tmp = [0.0; 36];
@@ -551,7 +551,54 @@ mod tests {
     }
 }
 
-mod imdct36 {
+pub(super) mod imdct36 {
+    pub const SDCT_II_9_D: [f32; 7] = [
+        -1.732_050_807_568_877_2, // -sqrt(3.0)
+        1.879_385_241_571_816_6,  // -2.0 * cos(8.0 * PI / 9.0)
+        -0.347_296_355_333_860_8, // -2.0 * cos(4.0 * PI / 9.0)
+        -1.532_088_886_237_956_0, // -2.0 * cos(2.0 * PI / 9.0)
+        -0.684_040_286_651_337_8, // -2.0 * sin(8.0 * PI / 9.0)
+        -1.969_615_506_024_416_0, // -2.0 * sin(4.0 * PI / 9.0)
+        -1.285_575_219_373_078_5, // -2.0 * sin(2.0 * PI / 9.0)
+    ];
+
+    // Scale factors for odd input samples. Computed from (23).
+    // 2 * cos(PI * (2*m + 1) / 36)
+    pub const SDCT_II_SCALE: [f32; 9] = [
+        1.992_389_396_183_491_1,  // m=0
+        1.931_851_652_578_136_6,  // m=1
+        1.812_615_574_073_299_9,  // m=2
+        1.638_304_088_577_983_6,  // m=3
+        std::f32::consts::SQRT_2, // m=4
+        1.147_152_872_702_092_3,  // m=5
+        0.845_236_523_481_398_9,  // m=6
+        0.517_638_090_205_041_9,  // m=7
+        0.174_311_485_495_316_3,  // m=8
+    ];
+
+    // Scale factors for input samples. Computed from (16).
+    // 2 * cos(PI * (2*m + 1) / (2*36)
+    pub const DCT_IV_SCALE: [f32; 18] = [
+        1.998_096_443_163_715_6, // m=0
+        1.982_889_722_747_620_8, // m=1
+        1.952_592_014_239_866_7, // m=2
+        1.907_433_901_496_453_9, // m=3
+        1.847_759_065_022_573_5, // m=4
+        1.774_021_666_356_443_4, // m=5
+        1.686_782_891_625_771_4, // m=6
+        1.586_706_680_582_470_6, // m=7
+        1.474_554_673_620_247_9, // m=8
+        1.351_180_415_231_320_7, // m=9
+        1.217_522_858_017_441_3, // m=10
+        1.074_599_216_693_647_8, // m=11
+        0.923_497_226_470_067_7, // m=12
+        0.765_366_864_730_179_7, // m=13
+        0.601_411_599_008_546_1, // m=14
+        0.432_879_227_876_205_8, // m=15
+        0.261_052_384_440_103_0, // m=16
+        0.087_238_774_730_672_0, // m=17
+    ];
+
     /// Performs an Inverse Modified Discrete Cosine Transform (IMDCT) transforming 18
     /// frequency-domain input samples, into 36 time-domain output samples.
     ///
@@ -601,48 +648,25 @@ mod imdct36 {
     ///
     /// Step 2: Mapping N/2-point DCT-IV to N/2-point SDCT-II.
     fn dct_iv(x: &[f32; 18], y: &mut [f32; 18]) {
-        // Scale factors for input samples. Computed from (16).
-        // 2 * cos(PI * (2*m + 1) / (2*36)
-        const SCALE: [f32; 18] = [
-            1.998_096_443_163_715_6, // m=0
-            1.982_889_722_747_620_8, // m=1
-            1.952_592_014_239_866_7, // m=2
-            1.907_433_901_496_453_9, // m=3
-            1.847_759_065_022_573_5, // m=4
-            1.774_021_666_356_443_4, // m=5
-            1.686_782_891_625_771_4, // m=6
-            1.586_706_680_582_470_6, // m=7
-            1.474_554_673_620_247_9, // m=8
-            1.351_180_415_231_320_7, // m=9
-            1.217_522_858_017_441_3, // m=10
-            1.074_599_216_693_647_8, // m=11
-            0.923_497_226_470_067_7, // m=12
-            0.765_366_864_730_179_7, // m=13
-            0.601_411_599_008_546_1, // m=14
-            0.432_879_227_876_205_8, // m=15
-            0.261_052_384_440_103_0, // m=16
-            0.087_238_774_730_672_0, // m=17
-        ];
-
         let samples = [
-            SCALE[0] * x[0],
-            SCALE[1] * x[1],
-            SCALE[2] * x[2],
-            SCALE[3] * x[3],
-            SCALE[4] * x[4],
-            SCALE[5] * x[5],
-            SCALE[6] * x[6],
-            SCALE[7] * x[7],
-            SCALE[8] * x[8],
-            SCALE[9] * x[9],
-            SCALE[10] * x[10],
-            SCALE[11] * x[11],
-            SCALE[12] * x[12],
-            SCALE[13] * x[13],
-            SCALE[14] * x[14],
-            SCALE[15] * x[15],
-            SCALE[16] * x[16],
-            SCALE[17] * x[17],
+            DCT_IV_SCALE[0] * x[0],
+            DCT_IV_SCALE[1] * x[1],
+            DCT_IV_SCALE[2] * x[2],
+            DCT_IV_SCALE[3] * x[3],
+            DCT_IV_SCALE[4] * x[4],
+            DCT_IV_SCALE[5] * x[5],
+            DCT_IV_SCALE[6] * x[6],
+            DCT_IV_SCALE[7] * x[7],
+            DCT_IV_SCALE[8] * x[8],
+            DCT_IV_SCALE[9] * x[9],
+            DCT_IV_SCALE[10] * x[10],
+            DCT_IV_SCALE[11] * x[11],
+            DCT_IV_SCALE[12] * x[12],
+            DCT_IV_SCALE[13] * x[13],
+            DCT_IV_SCALE[14] * x[14],
+            DCT_IV_SCALE[15] * x[15],
+            DCT_IV_SCALE[16] * x[16],
+            DCT_IV_SCALE[17] * x[17],
         ];
 
         sdct_ii_18(&samples, y);
@@ -658,20 +682,6 @@ mod imdct36 {
     ///
     /// Step 3: Decompose N/2-point SDCT-II into two N/4-point SDCT-IIs.
     fn sdct_ii_18(x: &[f32; 18], y: &mut [f32; 18]) {
-        // Scale factors for odd input samples. Computed from (23).
-        // 2 * cos(PI * (2*m + 1) / 36)
-        const SCALE: [f32; 9] = [
-            1.992_389_396_183_491_1,  // m=0
-            1.931_851_652_578_136_6,  // m=1
-            1.812_615_574_073_299_9,  // m=2
-            1.638_304_088_577_983_6,  // m=3
-            std::f32::consts::SQRT_2, // m=4
-            1.147_152_872_702_092_3,  // m=5
-            0.845_236_523_481_398_9,  // m=6
-            0.517_638_090_205_041_9,  // m=7
-            0.174_311_485_495_316_3,  // m=8
-        ];
-
         let even = [
             x[0] + x[18 - 1],
             x[1] + x[18 - 2],
@@ -687,15 +697,15 @@ mod imdct36 {
         sdct_ii_9(&even, y);
 
         let odd = [
-            SCALE[0] * (x[0] - x[18 - 1]),
-            SCALE[1] * (x[1] - x[18 - 2]),
-            SCALE[2] * (x[2] - x[18 - 3]),
-            SCALE[3] * (x[3] - x[18 - 4]),
-            SCALE[4] * (x[4] - x[18 - 5]),
-            SCALE[5] * (x[5] - x[18 - 6]),
-            SCALE[6] * (x[6] - x[18 - 7]),
-            SCALE[7] * (x[7] - x[18 - 8]),
-            SCALE[8] * (x[8] - x[18 - 9]),
+            SDCT_II_SCALE[0] * (x[0] - x[18 - 1]),
+            SDCT_II_SCALE[1] * (x[1] - x[18 - 2]),
+            SDCT_II_SCALE[2] * (x[2] - x[18 - 3]),
+            SDCT_II_SCALE[3] * (x[3] - x[18 - 4]),
+            SDCT_II_SCALE[4] * (x[4] - x[18 - 5]),
+            SDCT_II_SCALE[5] * (x[5] - x[18 - 6]),
+            SDCT_II_SCALE[6] * (x[6] - x[18 - 7]),
+            SDCT_II_SCALE[7] * (x[7] - x[18 - 8]),
+            SDCT_II_SCALE[8] * (x[8] - x[18 - 9]),
         ];
 
         sdct_ii_9(&odd, &mut y[1..]);
@@ -714,16 +724,6 @@ mod imdct36 {
     ///
     /// Step 4: Computation of 9-point (N/4) SDCT-II.
     fn sdct_ii_9(x: &[f32; 9], y: &mut [f32]) {
-        const D: [f32; 7] = [
-            -1.732_050_807_568_877_2, // -sqrt(3.0)
-            1.879_385_241_571_816_6,  // -2.0 * cos(8.0 * PI / 9.0)
-            -0.347_296_355_333_860_8, // -2.0 * cos(4.0 * PI / 9.0)
-            -1.532_088_886_237_956_0, // -2.0 * cos(2.0 * PI / 9.0)
-            -0.684_040_286_651_337_8, // -2.0 * sin(8.0 * PI / 9.0)
-            -1.969_615_506_024_416_0, // -2.0 * sin(4.0 * PI / 9.0)
-            -1.285_575_219_373_078_5, // -2.0 * sin(2.0 * PI / 9.0)
-        ];
-
         let a01 = x[3] + x[5];
         let a02 = x[3] - x[5];
         let a03 = x[6] + x[2];
@@ -746,14 +746,14 @@ mod imdct36 {
         let a19 = a02 + a04;
         let a20 = 2.0 * x[4] - a05;
 
-        let m1 = D[0] * a06;
-        let m2 = D[1] * a12;
-        let m3 = D[2] * a13;
-        let m4 = D[3] * a14;
-        let m5 = D[0] * a16;
-        let m6 = D[4] * a17;
-        let m7 = D[5] * a18; // Note: the cited paper has an error, a1 should be a18.
-        let m8 = D[6] * a19;
+        let m1 = SDCT_II_9_D[0] * a06;
+        let m2 = SDCT_II_9_D[1] * a12;
+        let m3 = SDCT_II_9_D[2] * a13;
+        let m4 = SDCT_II_9_D[3] * a14;
+        let m5 = SDCT_II_9_D[0] * a16;
+        let m6 = SDCT_II_9_D[4] * a17;
+        let m7 = SDCT_II_9_D[5] * a18; // Note: the cited paper has an error, a1 should be a18.
+        let m8 = SDCT_II_9_D[6] * a19;
 
         let a21 = a20 + m2;
         let a22 = a20 - m2;
