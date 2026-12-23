@@ -94,6 +94,7 @@ Measured on 21 and 22 December 2026 with a 60-minute MP3. Each time and memory f
 - **Memory:** this is the main limit. On the Mac, an hour adds 0.7 to 1.2 GB depending on the browser, and four hours add 2.1 to 2.5 GB.
 - **Long files on phones:** both iPhones loaded 3 hours. The 17 Pro Max failed at 4 hours and the iPhone 15 Pro at 6, most likely because they ran out of memory.
 - **WebAssembly or JavaScript:** the same STFT in plain JavaScript takes 1.4 to 1.9 times as long as the SIMD build, depending on the browser. In Safari, Wasm without SIMD is no faster than JavaScript. MP3 decoding hasn't been compared yet.
+  - **Caveat:** neither version is the fastest possible. Both compute an exact logarithm for every value. In a quick test outside the browser, a lookup table cut the JavaScript STFT time by 30% to 40%. It hasn't been tried in the Rust code, so these ratios could change. It's on the [to-do list](TODO.md).
 - **SIMD:** the SIMD build finishes an hour of audio 28% to 38% sooner than the scalar one.
 
 **Test conditions:** Apple M5 Pro with 24 GB of memory, macOS 26.6.2, on mains power and otherwise not in use, and two iPhones with Safari 27.2. The file is synthetic audio at 192 kbps, 44.1 kHz stereo. Slower computers and Android phones have not been measured.
