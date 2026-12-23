@@ -8,6 +8,7 @@ import { attachGestures } from './gestures';
 import { Player } from './player';
 import type { LoadRequest } from './protocol';
 import { Renderer, type Style } from './renderer';
+import { addSpeedDialog, BETA } from './speed';
 import { View } from './view';
 
 function byId<T extends HTMLElement>(id: string): T {
@@ -44,10 +45,11 @@ if (import.meta.env.VITE_ENABLE_WEBGPU === 'true') {
     `<p id="backend" role="status"></p>
     <label id="backend-switch">
       <span>wasm</span>
-      <input id="webgpu" type="checkbox" role="switch" aria-label="Use WebGPU" />
-      <span>WebGPU</span>
+      <input id="webgpu" type="checkbox" role="switch" aria-label="Use WebGPU (beta)" />
+      <span>WebGPU ${BETA}</span>
     </label>`,
   );
+  addSpeedDialog(exportButton);
   backendLabel = byId('backend');
   const webgpu = byId<HTMLInputElement>('webgpu');
   // Set here too, because browsers can restore the old state when a page is reloaded.
