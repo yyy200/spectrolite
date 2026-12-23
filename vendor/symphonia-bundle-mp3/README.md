@@ -5,9 +5,9 @@ A copy of Symphonia's MP3 decoder with changes that make it faster for this app,
 | Feature | Change |
 | --- | --- |
 | `pow2` | Scale factors come from a table instead of `powf`. The values are the same. |
-| `huffman` | A new Huffman reader, in `src/layer3/huffman.rs`, loads the bits once for each pair of samples. The output is the same. |
+| `huffman` | A new Huffman reader, in `src/layer3/huffman.rs`, loads the bits once for each pair of samples. The output is the same. Off, because it was slightly slower in V8. |
 | `mono` | Layer 3 returns the average of the channels. They are added up before the IMDCT and synthesis, which then run once. In mid-side frames the side channel isn't decoded at all. Samples beyond full scale are no longer clipped. |
-| `vector` | The IMDCT and synthesis, in `src/layer3/vector.rs`, work on four sub-bands or time slots at once. Includes `mono`. |
+| `vector` | The IMDCT and synthesis, in `src/layer3/vector.rs`, work on four sub-bands or time slots at once. Includes `mono`. Only on in the SIMD build. |
 
 `performance/decoder` compares the output with the original crate.
 

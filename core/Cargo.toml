@@ -9,14 +9,16 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [features]
-# Turned on only for the SIMD build, together with -C target-feature=+simd128.
 default = ["fast-mp3"]
-fast-mp3 = ["pow2", "huffman", "mono", "vector"]
+# Faster MP3 decoding. `huffman` is left out because it didn't help, and `vector` is in `simd`
+# because it makes the scalar build slower.
+fast-mp3 = ["pow2", "mono"]
 pow2 = ["symphonia-bundle-mp3/pow2"]
 huffman = ["symphonia-bundle-mp3/huffman"]
 mono = ["symphonia-bundle-mp3/mono"]
 vector = ["symphonia-bundle-mp3/vector"]
-simd = ["realfft/wasm_simd", "rustfft/wasm_simd"]
+# Turned on only for the SIMD build, together with -C target-feature=+simd128.
+simd = ["vector", "realfft/wasm_simd", "rustfft/wasm_simd"]
 
 [dependencies]
 realfft = "3"
