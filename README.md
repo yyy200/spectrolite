@@ -31,7 +31,7 @@ flowchart LR
   subgraph worker [Web Worker]
     slices[1 MB file slices]
     subgraph wasm [Rust, WebAssembly]
-      decode[Symphonia MP3 decoder] --> mono[Mono mix] --> stft[STFT, 8-bit dB]
+      decode["Symphonia MP3 decoder, mixes to mono"] --> stft[STFT, 8-bit dB]
       stft --> pyramid[Tiles at 5 zoom levels]
     end
     slices --> decode
@@ -46,6 +46,7 @@ flowchart LR
 
 - **STFT:** 2048-sample Hann window, hop 512, 1025 bins. Column `i` is centred on sample `i * 512`. Magnitudes are scaled so that a full-scale sine reads 0 dB, clamped to a 90 dB range and stored as one byte.
 - **Streaming decoder:** Symphonia pulls from a blocking reader and loses a partly read frame if input runs out. The decoder therefore queues the slices and only reads while the queue holds more than a full frame.
+- **Changed MP3 decoder:** `vendor/symphonia-bundle-mp3` is Symphonia's decoder with [local changes](vendor/symphonia-bundle-mp3/README.md) under its own license, MPL 2.0. It adds up the channels before the last decoding steps, so that those run once instead of twice. That [about halves the decoding time](performance/decoder/README.md) of the test files. The other speeds on this page are from before this change.
 - **Tiles:** each tile is an R8 texture up to 4096 columns wide. An hour is about 310,000 columns, so there are also four coarser levels, each averaging 4 columns of the level below. They add a third to the texture memory.
 - **Zoom and pan** only change uniforms. The STFT runs once per file.
 - **Backpressure:** the worker pauses when too many blocks have not been uploaded yet, which limits memory use.
