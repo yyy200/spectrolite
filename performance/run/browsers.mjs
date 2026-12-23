@@ -91,7 +91,7 @@ function start(browser, binary, args, profile) {
 }
 
 async function chrome(url, headless) {
-  const profile = mkdtempSync(join(tmpdir(), 'sonogram-chrome-'));
+  const profile = mkdtempSync(join(tmpdir(), 'spectrolite-chrome-'));
   const port = await freePort();
   const app = start(
     'chrome',
@@ -143,7 +143,7 @@ async function chrome(url, headless) {
 }
 
 async function firefox(url, headless) {
-  const profile = mkdtempSync(join(tmpdir(), 'sonogram-firefox-'));
+  const profile = mkdtempSync(join(tmpdir(), 'spectrolite-firefox-'));
   const prefs = {
     'app.update.enabled': false,
     'browser.aboutwelcome.enabled': false,
@@ -261,7 +261,7 @@ async function safari(url, headless) {
   }
 }
 
-/** Opens sonogram in a new browser and waits until it can take a file. */
+/** Opens spectrolite in a new browser and waits until it can take a file. */
 export async function launch(browser, url, { headless = false } = {}) {
   const page = await { chrome, firefox, safari }[browser](url, headless);
   try {
@@ -269,7 +269,7 @@ export async function launch(browser, url, { headless = false } = {}) {
       const ready = await page.evaluate(
         `document.readyState === 'complete' && Boolean(window.__perf)`,
       );
-      if (!ready) throw new Error('sonogram did not open');
+      if (!ready) throw new Error('spectrolite did not open');
     });
     return page;
   } catch (error) {

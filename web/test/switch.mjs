@@ -11,7 +11,7 @@ import { serve } from '../../performance/run/server.mjs';
 const browser = process.argv[2] ?? 'chrome';
 const song = fileURLToPath(new URL('fixtures/music-30s.mp3', import.meta.url));
 
-// Runs in the worker before sonogram's code.
+// Runs in the worker before spectrolite's code.
 const countGpuWork = `{
   const channel = new BroadcastChannel('gpu-work');
   channel.postMessage('worker started');

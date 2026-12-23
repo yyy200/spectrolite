@@ -1,4 +1,4 @@
-// Runs on the iPhone, after probe.js and before sonogram's own code. It asks the Mac for a job, does
+// Runs on the iPhone, after probe.js and before spectrolite's own code. It asks the Mac for a job, does
 // it, sends the result and opens a new page for the next one. phone.mjs is the other side.
 (() => {
   const TIMEOUT_MS = 300_000;
@@ -15,7 +15,7 @@
   const client = sessionStorage.client ?? String(Math.random());
   sessionStorage.client = client;
 
-  /** Sonogram's player, which the phone only lets play after a tap. */
+  /** Spectrolite's player, which the phone only lets play after a tap. */
   let audio;
   const { Audio } = window;
   window.Audio = function (...args) {
@@ -86,9 +86,9 @@
     onInterrupt();
   });
 
-  const open = (next) => location.replace(`/sonogram/?wasm=${next}`);
+  const open = (next) => location.replace(`/spectrolite/?wasm=${next}`);
 
-  /** Gives sonogram a file the way the file picker does. */
+  /** Gives spectrolite a file the way the file picker does. */
   function pick(file) {
     const transfer = new DataTransfer();
     transfer.items.add(file);
@@ -196,7 +196,7 @@
     if (next.start || audible(next)) {
       const slow = middle > SLOW_FRAME_MS ? ' Low Power Mode seems to be on, so turn it off first.' : '';
       const text = next.start
-        ? `sonogram performance test, ${next.total} jobs.${slow} Turn the volume down, then leave the phone alone until it says that it is done.`
+        ? `spectrolite performance test, ${next.total} jobs.${slow} Turn the volume down, then leave the phone alone until it says that it is done.`
         : 'The next job plays audio, which needs a tap.';
       await show(text, next.start ? 'Start' : 'Continue');
       await unlockAudio();

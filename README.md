@@ -1,6 +1,6 @@
-# sonogram
+# spectrolite
 
-An in-browser spectrogram viewer for local MP3 files. Drop in an MP3 to see its full length, then zoom, pan and play it at [yelmays.me/sonogram](https://yelmays.me/sonogram/). Decoding and the STFT run in WebAssembly in a Web Worker, and drawing is WebGL2. Files never leave your machine.
+An in-browser spectrogram viewer for local MP3 files. Drop in an MP3 to see its full length, then zoom, pan and play it at [yelmays.me/spectrolite](https://yelmays.me/spectrolite/). Decoding and the STFT run in WebAssembly in a Web Worker, and drawing is WebGL2. Files never leave your machine.
 
 <!-- TODO: demo GIF, for example ![Demo](docs/demo.gif) -->
 _Demo GIF goes here._
@@ -62,7 +62,7 @@ brew install rustup wasm-pack binaryen
 ```bash
 npm install
 npm run build:wasm   # both wasm builds, needed once before dev
-npm run dev          # http://localhost:5173/sonogram/
+npm run dev          # http://localhost:5173/spectrolite/
 npm test             # Rust tests
 npm run build        # wasm and static site into web/dist
 npm run build:gpu    # the same with the WebGPU switch, into web/dist-gpu
@@ -70,11 +70,11 @@ npm run test:browser # compares the two STFTs in Chrome
 npm run test:switch  # checks the WebGPU switch in Chrome, after build:gpu
 ```
 
-Both folders are static sites that must be served under `/sonogram/`. `npm run preview -w web -- --outDir dist-gpu` does that locally. Every push to `master` runs the tests and publishes `web/dist-gpu` to GitHub Pages. Pull requests get the same build without publishing.
+Both folders are static sites that must be served under `/spectrolite/`. `npm run preview -w web -- --outDir dist-gpu` does that locally. Every push to `master` runs the tests and publishes `web/dist-gpu` to GitHub Pages. Pull requests get the same build without publishing.
 
 | Folder | Contents |
 | --- | --- |
-| `core/` | Rust crate `sonogram-core`: decoder, STFT, tile levels, wasm API |
+| `core/` | Rust crate `spectrogram-core`: decoder, STFT, tile levels, wasm API |
 | `web/` | Vite and TypeScript frontend, no framework |
 | `scripts/` | Wasm build script and a test-signal generator |
 | `performance/` | Performance tests, their results and charts |
@@ -83,7 +83,7 @@ Both folders are static sites that must be served under `/sonogram/`. `npm run p
 
 A second STFT runs on the GPU. The switch in the header picks between it and wasm, and always starts on wasm. Switching computes the open file again and keeps the zoom and playback position.
 
-- **Beta:** WebGPU is marked as beta, because it has only been measured on one Mac. "How fast?" in the header shows the measured gains. The figures are in [`web/src/speed.ts`](web/src/speed.ts), and need updating by hand after new measurements.
+- **Beta:** WebGPU is marked as beta, because it has only been measured on one Mac. "How fast?" in the header shows the measured gains. The figures are in [`web/src/speed.ts`](web/src/speed.ts) and the ["How it was built"](web/how-it-was-built/index.html) page, and need updating by hand after new measurements.
 - **What ran:** the label next to the switch shows it. If WebGPU fails, wasm takes over and the label says so. The switch is disabled in browsers without WebGPU.
 - **Loading:** the WebGPU code is a separate file that is only downloaded when the switch is first turned on. `?backend=webgpu` in the address starts with it on.
 - **Building without it:** the published site is `npm run build:gpu`. `npm run build` leaves out the switch and all WebGPU code, which CI checks on every push and pull request. For `npm run dev`, set `VITE_ENABLE_WEBGPU=true` in `web/.env.local`. See [`web/.env.example`](web/.env.example).
@@ -103,6 +103,7 @@ Time to compute the STFT, in milliseconds per minute of audio, and to finish the
 | Safari 26.6 | 60 min | 41.5 | 29.0 | **8.1** | 4.25 s | **2.95 s** |
 
 - **WebGPU is faster than wasm SIMD in every case:** the STFT takes 68% to 77% less time.
+- **The wasm times are from before its lookup table.** With it, the wasm SIMD STFT takes 14.8 ms in Chrome and 15.0 ms in Safari for the 60-minute file, and the whole file 3.15 s and 3.39 s. WebGPU is still ahead, by less. See the [newer results](performance/README.md#with-a-lookup-table).
 - **Whole files gain less,** 14% to 34%, because MP3 decoding stays in wasm. With WebGPU it is most of the remaining time.
 - **Conditions:** 23 December 2026, on the same Mac and synthetic audio as below. Medians of 10 loads each, in random order, with a new page for every load. Phones and other GPUs have not been measured. The [full results](performance/results/mac/README.md#backends) have the spread.
 
@@ -124,7 +125,7 @@ Measured from 21 to 23 December 2026 with a 60-minute MP3. Each time and memory 
 - **Memory:** this is the main limit. On the Mac, an hour adds 0.7 to 1.2 GB depending on the browser, and four hours add 2.1 to 2.5 GB.
 - **Long files on phones:** both iPhones loaded 3 hours. The 17 Pro Max failed at 4 hours and the iPhone 15 Pro at 6, most likely because they ran out of memory.
 - **WebAssembly or JavaScript:** the same STFT in plain JavaScript takes 1.4 to 1.9 times as long as the SIMD build on the Mac, depending on the browser, and 1.5 to 1.6 times on the iPhones. In Safari, on the Mac and the phones, Wasm without SIMD is about as fast as JavaScript. MP3 decoding hasn't been compared yet.
-  - **Caveat:** neither version is the fastest possible. Both compute an exact logarithm for every value. In a quick test outside the browser, a lookup table cut the JavaScript STFT time by 30% to 40%. It hasn't been tried in the Rust code, so these ratios could change. It's on the [to-do list](TODO.md).
+  - **Since then,** both versions got a lookup table for the logarithm. On the Mac, the JavaScript STFT now takes 2.9 times as long as the SIMD build in Chrome and 1.9 times in Safari, and the SIMD build finishes an hour of audio in 3.2 s and 3.4 s. The [newer results](performance/README.md#with-a-lookup-table) have the details. The other figures in this section are from before the change.
 - **SIMD:** the SIMD build finishes an hour of audio 28% to 38% sooner than the scalar one.
 
 **Test conditions:** Apple M5 Pro with 24 GB of memory, macOS 26.6.2, on mains power and otherwise not in use, and two iPhones with Safari 27.2. The file is synthetic audio at 192 kbps, 44.1 kHz stereo. Slower computers and Android phones have not been measured.

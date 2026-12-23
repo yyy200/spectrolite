@@ -22,8 +22,8 @@ function loadCore(build: WasmBuild): Promise<Core> {
     core = (async () => {
       const module: Core =
         build === 'simd'
-          ? await import('./wasm/simd/sonogram_core.js')
-          : await import('./wasm/scalar/sonogram_core.js');
+          ? await import('./wasm/simd/spectrogram_core.js')
+          : await import('./wasm/scalar/spectrogram_core.js');
       await module.default();
       return module;
     })();
@@ -63,7 +63,7 @@ async function openBackend(
         return backend;
       } catch (error) {
         backend.dispose();
-        console.info('sonogram: using wasm.', error);
+        console.info('spectrolite: using wasm.', error);
       }
     }
   }

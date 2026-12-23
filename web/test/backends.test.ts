@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, test } from 'vitest';
 import { drain, WasmStftBackend, type StftBackend, type TileBlock } from '../src/backend';
 import { WebGpuStftBackend } from '../src/webgpu';
-import * as core from '../src/wasm/simd/sonogram_core.js';
+import * as core from '../src/wasm/simd/spectrogram_core.js';
 import mp3Url from './fixtures/music-30s.mp3?url';
 
 const RATE = 44_100;

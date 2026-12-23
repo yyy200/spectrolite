@@ -31,6 +31,7 @@ const COLUMNS = {
   backends: load,
   native: load,
   js: load,
+  panel: load,
   memory: (runs) => ({
     'Browser before, MB': spread(runs.map((r) => r.result.baseline.total), 0),
     'Added at peak, MB': spread(runs.map((r) => added(r.result.loads[0].peak, r)), 0),

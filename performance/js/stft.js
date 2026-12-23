@@ -102,6 +102,9 @@ export class Stft {
     this.ai = new Float64Array(HALF);
     this.br = new Float64Array(HALF);
     this.bi = new Float64Array(HALF);
+    this.power = new Float32Array(BINS);
+    /** The same numbers as bit patterns. */
+    this.bits = new Int32Array(this.power.buffer);
   }
 
   /** Adds mono samples and returns every completed column, `BINS` bytes each. */
@@ -123,15 +126,15 @@ export class Stft {
     input.set(this.pending);
     input.set(samples, this.pending.length);
     const count = Math.max(Math.floor((length - FFT_SIZE) / HOP) + 1, 0);
-    const out = new Uint8ClampedArray(count * BINS);
+    const out = new Uint8Array(count * BINS);
     for (let i = 0; i < count; i++) this.column(input, i * HOP, out, i * BINS);
     this.columns += count;
     this.pending = input.slice(count * HOP);
-    return new Uint8Array(out.buffer);
+    return out;
   }
 
   column(input, from, out, to) {
-    const { window, ar, ai, br, bi } = this;
+    const { window, ar, ai, br, bi, power, bits } = this;
     // Even samples become the real part and odd ones the imaginary part, so half the size will do.
     for (let n = 0, i = 0; n < HALF; n++, i += 2) {
       ar[n] = input[from + i] * window[i];
@@ -142,8 +145,8 @@ export class Stft {
     radix4(ar, ai, br, bi, 64, 16);
     radix4(br, bi, ar, ai, 16, 64);
     lastStep(ar, ai, br, bi);
-    out[to] = quantize(Math.abs(br[0] + bi[0]));
-    out[to + HALF] = quantize(Math.abs(br[0] - bi[0]));
+    power[0] = (br[0] + bi[0]) ** 2;
+    power[HALF] = (br[0] - bi[0]) ** 2;
     // Separates the spectra of the even and odd samples, then joins them into the full one.
     for (let k = 1, m = HALF - 1; k <= m; k++, m--) {
       const evenR = 0.5 * (br[k] + br[m]), evenI = 0.5 * (bi[k] - bi[m]);
@@ -152,19 +155,47 @@ export class Stft {
       const turnedI = oddR * splitIm[k] + oddI * splitRe[k];
       const lowR = evenR + turnedR, lowI = evenI + turnedI;
       const highR = evenR - turnedR, highI = evenI - turnedI;
-      ar[k] = Math.sqrt(lowR * lowR + lowI * lowI);
-      ar[m] = Math.sqrt(highR * highR + highI * highI);
+      power[k] = lowR * lowR + lowI * lowI;
+      power[m] = highR * highR + highI * highI;
     }
-    for (let k = 1; k < HALF; k++) out[to + k] = quantize(ar[k]);
+    for (let k = 0; k < BINS; k++) {
+      const level = levels[bits[k] >>> SHIFT];
+      // Adds 1 from the next level's first power on. A comparison is slower, as it's hard to predict.
+      out[to + k] = level + ((last[level] - bits[k]) >>> 31);
+    }
   }
 }
 
-/** Turns a natural logarithm into decibels. Math.log10 gives the same bytes, but is slower in Chrome. */
-const DB = 20 / Math.LN10;
+/** Maps a magnitude (1 = full scale) to 0..255. */
+const quantize = (magnitude) =>
+  Math.min(Math.max(Math.floor((20 * Math.log10(magnitude + 1e-10) + RANGE_DB) * (255 / RANGE_DB) + 0.5), 0), 255);
 
-/** Maps a magnitude (1 = full scale) to 0..255. The clamped array does the rounding and clamping. */
-function quantize(magnitude) {
-  return (DB * Math.log(magnitude + 1e-10) + RANGE_DB) * (255 / RANGE_DB);
+// The lookup table of core/src/stft.rs. The exponent and top mantissa bits of a power are the
+// index. Each entry has the level at its start, and holds at most one change of level. This table
+// covers every positive float, because limiting the index costs more time here than in Wasm.
+const SHIFT = 23 - 5;
+/** Powers of 2^-30 or less are level 0, and powers of 1 or more are level 255. */
+const LOW = (127 - 30) << 23;
+const HIGH = 127 << 23;
+const float = new Float32Array(1);
+const pattern = new Int32Array(float.buffer);
+function levelAt(bits) {
+  pattern[0] = bits;
+  return quantize(Math.sqrt(float[0]));
+}
+const levels = Uint8Array.from({ length: 1 << (31 - SHIFT) }, (_, i) =>
+  levelAt(Math.min(Math.max(i << SHIFT, LOW), HIGH)),
+);
+/** Bit pattern of the largest power in each level. */
+const last = new Int32Array(256).fill(0x7fffffff);
+for (let level = 0, from = LOW; level < 255; level++) {
+  let to = HIGH;
+  while (from < to) {
+    const middle = from + ((to - from) >> 1);
+    if (levelAt(middle) > level) to = middle;
+    else from = middle + 1;
+  }
+  last[level] = from - 1;
 }
 
 export { BINS, FFT_SIZE, HOP, RANGE_DB };

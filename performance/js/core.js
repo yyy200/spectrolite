@@ -1,4 +1,4 @@
-// Stands in for sonogram's Wasm module, with the exports of core/src/lib.rs that the app uses without
+// Stands in for spectrolite's Wasm module, with the exports of core/src/lib.rs that the app uses without
 // WebGPU. The MP3 decoder is still Wasm. The STFT and the zoom levels are JavaScript.
 import { FACTOR, LEVELS, Pyramid, TILE_WIDTH } from './pyramid.js';
 import { BINS, FFT_SIZE, HOP, RANGE_DB, Stft } from './stft.js';

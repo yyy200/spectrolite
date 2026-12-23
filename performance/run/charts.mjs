@@ -124,7 +124,7 @@ const charts = {
   }),
   memory: columns({
     title: 'Peak memory added by a file',
-    subtitle: 'MB above the same browser with sonogram open and no file. Median of 5 runs. Dashed line: target for 1 hour.',
+    subtitle: 'MB above the same browser with spectrolite open and no file. Median of 5 runs. Dashed line: target for 1 hour.',
     series: Object.values(NAMES),
     max: 3000, step: 500, unit: 'MB',
     groups: [['60min', '1 hour', 1000], ['120min', '2 hours'], ['180min', '3 hours'], ['240min', '4 hours']].map(([file, label, limit]) => ({

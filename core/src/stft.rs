@@ -25,6 +25,7 @@ pub struct Stft {
     frame: Vec<f32>,
     spectrum: Vec<Complex32>,
     scratch: Vec<Complex32>,
+    quantizer: Quantizer,
 }
 
 impl Default for Stft {
@@ -50,6 +51,7 @@ impl Stft {
             frame: fft.make_input_vec(),
             spectrum: fft.make_output_vec(),
             scratch: fft.make_scratch_vec(),
+            quantizer: Quantizer::new(),
             fft,
         }
     }
@@ -92,7 +94,7 @@ impl Stft {
             self.fft
                 .process_with_scratch(&mut self.frame, &mut self.spectrum, &mut self.scratch)
                 .expect("buffer sizes match the plan");
-            out.extend(self.spectrum.iter().map(|c| quantize(c.norm_sqr().sqrt())));
+            out.extend(self.spectrum.iter().map(|c| self.quantizer.get(c.norm_sqr())));
             self.columns += 1;
             pos += HOP;
         }
@@ -105,6 +107,53 @@ fn quantize(magnitude: f32) -> u8 {
     let db = 20.0 * (magnitude + 1e-10).log10();
     // Float to int casts saturate, which does the clamping.
     ((db + RANGE_DB) * (255.0 / RANGE_DB) + 0.5) as u8
+}
+
+/// Mantissa bits that pick a table entry. Entries are at most 0.4 levels wide, so none of them
+/// holds more than one change of level.
+const MANTISSA_BITS: u32 = 5;
+const SHIFT: u32 = f32::MANTISSA_DIGITS - 1 - MANTISSA_BITS;
+/// Powers of 2^-30 (-90.3 dB) or less are level 0, and powers of 1 or more are level 255.
+const LOW: u32 = (127 - 30) << 23;
+const HIGH: u32 = 127 << 23;
+const ENTRIES: usize = ((HIGH - LOW) >> SHIFT) as usize + 1;
+
+/// Gives the same levels as `quantize` for a squared magnitude, without a logarithm or a root.
+struct Quantizer {
+    /// Level at the start of each entry. The exponent and top mantissa bits are the index.
+    levels: [u8; ENTRIES],
+    /// Smallest power above each level.
+    next: [f32; 256],
+}
+
+impl Quantizer {
+    fn new() -> Self {
+        let level = |bits: u32| quantize(f32::from_bits(bits).sqrt());
+        let mut next = [f32::INFINITY; 256];
+        let mut from = LOW;
+        for (i, next) in next.iter_mut().enumerate().take(255) {
+            // Bisects the bit patterns, which are in the same order as the floats.
+            let mut to = HIGH;
+            while from < to {
+                let middle = from + (to - from) / 2;
+                if usize::from(level(middle)) > i {
+                    to = middle;
+                } else {
+                    from = middle + 1;
+                }
+            }
+            *next = f32::from_bits(from);
+        }
+        let levels = std::array::from_fn(|i| level(LOW + ((i as u32) << SHIFT)));
+        Quantizer { levels, next }
+    }
+
+    #[inline]
+    fn get(&self, power: f32) -> u8 {
+        let index = (power.to_bits().clamp(LOW, HIGH) - LOW) >> SHIFT;
+        let level = self.levels[index as usize];
+        level + u8::from(power >= self.next[usize::from(level)])
+    }
 }
 
 #[cfg(test)]
@@ -177,6 +226,21 @@ mod tests {
             assert!((f32::from(columns[8][100]) - expected).abs() <= 1.0);
         }
         assert!(analyse(&vec![0.0; 8192]).iter().flatten().all(|&v| v == 0));
+    }
+
+    #[test]
+    fn table_matches_the_logarithm() {
+        let quantizer = Quantizer::new();
+        let check = |bits: u32| {
+            let power = f32::from_bits(bits);
+            let (table, exact) = (quantizer.get(power), quantize(power.sqrt()));
+            assert_eq!(table, exact, "power {power:e}");
+        };
+        // Every 101st float from 0 to 2^10, then all of those around each change of level.
+        (0..137 << 23).step_by(101).for_each(check);
+        for next in &quantizer.next[..255] {
+            (next.to_bits() - 100..next.to_bits() + 100).for_each(check);
+        }
     }
 
     #[test]

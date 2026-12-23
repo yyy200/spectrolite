@@ -1,5 +1,5 @@
 [package]
-name = "sonogram-decoder"
+name = "spectrogram-decoder"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -8,10 +8,10 @@ publish = false
 crate-type = ["cdylib"]
 
 [features]
-simd = ["sonogram-core/simd"]
+simd = ["spectrogram-core/simd"]
 
 [dependencies]
-sonogram-core = { path = "../../../core" }
+spectrogram-core = { path = "../../../core" }
 wasm-bindgen = "0.2"
 
 # Same as core/Cargo.toml.

@@ -1,24 +1,4 @@
-/* Pale recorder paper around the plot, with pen red for the playhead. */
-:root {
-  --paper: #d5dde0;
-  --paper-raised: #e8edee;
-  --rule: #93a3aa;
-  --ink: #17262d;
-  --ink-soft: #485a62;
-  --pen: #e0261b;
-  color-scheme: light;
-  font: 15px/1.4 'Avenir Next', 'Segoe UI', 'Noto Sans', sans-serif;
-  color: var(--ink);
-  background: var(--paper);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-[hidden] {
-  display: none !important;
-}
+@import './base.css';
 
 body {
   display: flex;
@@ -141,15 +121,6 @@ header:has(#file:focus-visible) .button {
   transform: translateX(16px);
 }
 
-.beta {
-  padding: 1px 5px;
-  border: 1px solid currentcolor;
-  border-radius: 8px;
-  font-size: 11px;
-  color: var(--ink-soft);
-  vertical-align: 1px;
-}
-
 #speed-open {
   padding: 0;
   border: 0;
@@ -237,13 +208,6 @@ header:has(#file:focus-visible) .button {
 #speed td:nth-child(4) {
   width: 7em;
   padding-left: 12px;
-}
-
-.bar {
-  display: block;
-  height: 12px;
-  border-radius: 0 4px 4px 0;
-  background: var(--ink-soft);
 }
 
 @media (max-width: 520px) {

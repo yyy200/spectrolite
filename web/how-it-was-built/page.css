@@ -1,0 +1,202 @@
+@import '../src/base.css';
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+header {
+  padding: 10px 16px;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+
+header a:not(:hover) {
+  text-decoration: none;
+}
+
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 40px 16px 64px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: 38px;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 23px;
+  line-height: 32px;
+}
+
+p {
+  margin: 10px 0;
+}
+
+.intro {
+  font-size: 18px;
+}
+
+.caption {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+b {
+  font-weight: 600;
+}
+
+ol {
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+li,
+section {
+  position: relative;
+  padding: 28px 0 28px 56px;
+  border-top: 1px solid var(--rule);
+}
+
+li {
+  counter-increment: step;
+}
+
+li::before {
+  position: absolute;
+  left: 0;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 32px;
+  content: counter(step);
+}
+
+section {
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+caption {
+  font-weight: 600;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 2px 0;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+li th {
+  width: 8em;
+}
+
+li td:nth-child(3) {
+  width: 4.6em;
+  text-align: right;
+}
+
+li td:nth-child(4) {
+  width: 7.4em;
+  padding-left: 12px;
+}
+
+.before {
+  color: var(--ink-soft);
+}
+
+.before .bar {
+  background: var(--rule);
+}
+
+.summary th,
+.summary td {
+  padding: 6px 0;
+}
+
+.summary tr + tr {
+  border-top: 1px solid var(--rule);
+}
+
+.summary thead {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.summary tbody tr:first-child {
+  border-top: 1px solid var(--ink-soft);
+}
+
+.summary :is(td, th:not(:first-child)) {
+  width: 5em;
+  text-align: right;
+}
+
+/* Lines up a second line of text with the first, after the number. */
+.summary tbody th {
+  padding-left: 1.6em;
+  text-indent: -1.6em;
+  white-space: normal;
+}
+
+.number {
+  display: inline-block;
+  width: 1.6em;
+  text-indent: 0;
+}
+
+@media (max-width: 520px) {
+  main {
+    padding-top: 24px;
+  }
+
+  li,
+  section {
+    padding-left: 0;
+  }
+
+  li h2 {
+    padding-left: 32px;
+  }
+
+  /* The bars get a line of their own. */
+  li :is(table, tbody, caption) {
+    display: block;
+  }
+
+  li tr {
+    display: grid;
+    grid-template-columns: 1fr auto 7.4em;
+    margin-bottom: 6px;
+  }
+
+  li td:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

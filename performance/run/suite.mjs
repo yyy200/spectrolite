@@ -1,6 +1,6 @@
 // Runs one part of the suite: node performance/run/suite.mjs <test> [options]
 //
-//   speed | variety | memory | reopen | smoothness | native | js | backends
+//   speed | variety | memory | reopen | smoothness | native | js | panel | backends
 //
 //   --browser chrome,safari   only these browsers
 //   --minutes 10              stop starting new runs after this long (default 10)
@@ -160,6 +160,13 @@ const TESTS = {
         each('build', ['simd', 'scalar', 'js']),
       ),
   },
+  panel: {
+    runs: 5,
+    browsers: ['chrome', 'safari'],
+    measure: measureLoad,
+    cases: (browsers) =>
+      cross(browsers, each('file', [trial ? '1min' : '60min']), each('build', ['simd', 'scalar', 'js'])),
+  },
   backends: {
     runs: 10,
     browsers: ['chrome', 'safari'],
@@ -181,7 +188,7 @@ const TESTS = {
 
 function runNative({ file }) {
   const target = `${ROOT}performance/native`;
-  const output = execFileSync(`${target}/target/release/sonogram-native-bench`, [pathOf(file), '1']);
+  const output = execFileSync(`${target}/target/release/spectrogram-native-bench`, [pathOf(file), '1']);
   return { timings: JSON.parse(output) };
 }
 
@@ -215,7 +222,7 @@ async function main() {
   if (locked()) throw new Error('unlock the Mac first');
   const app = appVersion(plan.dist);
   if (app.modified && !trial) throw new Error('commit or undo changes to the app before measuring');
-  const js = test === 'js' ? jsVersion() : undefined;
+  const js = ['js', 'panel'].includes(test) ? jsVersion() : undefined;
   const hashes = {};
   for (const { file } of cases) {
     if (!existsSync(pathOf(file))) throw new Error(`make the test files first: ${file} is missing`);
