@@ -14,8 +14,6 @@ use symphonia_core::io::{BitReaderLtr, BufReader, ReadBitsLtr, ReadBytes};
 mod bitstream;
 mod codebooks;
 mod common;
-#[cfg(feature = "huffman")]
-mod huffman;
 mod hybrid_synthesis;
 mod requantize;
 mod stereo;
@@ -383,15 +381,6 @@ impl Layer3 {
 
                 // Decode the Huffman coded spectral samples and get the starting index of the rzero
                 // partition.
-                #[cfg(feature = "huffman")]
-                let huffman_result = huffman::read_huffman_samples(
-                    main_data,
-                    part2_3_begin + part2_len as usize,
-                    &frame_data.granules[gr].channels[ch],
-                    part3_len,
-                    &mut self.samples[gr][ch],
-                );
-                #[cfg(not(feature = "huffman"))]
                 let huffman_result = requantize::read_huffman_samples(
                     &mut bs,
                     &frame_data.granules[gr].channels[ch],

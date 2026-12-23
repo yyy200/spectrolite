@@ -10,11 +10,9 @@ crate-type = ["cdylib", "rlib"]
 
 [features]
 default = ["fast-mp3"]
-# Faster MP3 decoding. `huffman` is left out because it didn't help, and `vector` is in `simd`
-# because it makes the scalar build slower.
+# Faster MP3 decoding. `vector` is in `simd` because it can make the scalar build slower.
 fast-mp3 = ["pow2", "mono"]
 pow2 = ["symphonia-bundle-mp3/pow2"]
-huffman = ["symphonia-bundle-mp3/huffman"]
 mono = ["symphonia-bundle-mp3/mono"]
 vector = ["symphonia-bundle-mp3/vector"]
 # Turned on only for the SIMD build, together with -C target-feature=+simd128.
@@ -27,6 +25,10 @@ symphonia-core = "0.5"
 # Symphonia's MP3 decoder with local changes, see its README.md.
 symphonia-bundle-mp3 = { path = "../vendor/symphonia-bundle-mp3", default-features = false, features = ["mp3"] }
 wasm-bindgen = "0.2"
+
+[dev-dependencies]
+# The unchanged decoder, to compare with.
+symphonia = { version = "0.5", default-features = false, features = ["mp3"] }
 
 [profile.release]
 opt-level = 3

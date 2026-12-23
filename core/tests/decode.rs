@@ -99,3 +99,45 @@ fn sine_survives_the_whole_pipeline() {
     let peak = (0..BINS).max_by_key(|&i| column[i]).unwrap();
     assert_eq!(peak, 46);
 }
+
+/// The average of the channels from the unchanged Symphonia, and whether a channel was clipped.
+fn symphonia(bytes: &'static [u8]) -> Vec<(f32, bool)> {
+    use symphonia::core::audio::{AudioBufferRef, Signal};
+    use symphonia::core::codecs::Decoder;
+    use symphonia::core::formats::{FormatOptions, FormatReader};
+    use symphonia::core::io::MediaSourceStream;
+
+    let source = Box::new(std::io::Cursor::new(bytes));
+    let source = MediaSourceStream::new(source, Default::default());
+    let options = FormatOptions { enable_gapless: true, ..Default::default() };
+    let mut reader = symphonia::default::formats::MpaReader::try_new(source, &options).unwrap();
+    let params = reader.tracks()[0].codec_params.clone();
+    let mut decoder =
+        symphonia::default::codecs::MpaDecoder::try_new(&params, &Default::default()).unwrap();
+    let mut out = Vec::new();
+    while let Ok(packet) = reader.next_packet() {
+        let AudioBufferRef::F32(buffer) = decoder.decode(&packet).unwrap() else { panic!() };
+        let channels = buffer.spec().channels.count();
+        for i in 0..buffer.frames() {
+            let samples = (0..channels).map(|c| buffer.chan(c)[i]);
+            let clipped = samples.clone().any(|x| x.abs() >= 1.0);
+            out.push((samples.sum::<f32>() / channels as f32, clipped));
+        }
+    }
+    out
+}
+
+/// The decoder mixes to mono before the synthesis, which mustn't change the result.
+#[test]
+fn matches_unchanged_symphonia() {
+    const STEREO: &[u8] = include_bytes!("fixtures/stereo.mp3");
+    const MID_SIDE: &[u8] = include_bytes!("fixtures/mid-side.mp3");
+    for bytes in [SINE, STEREO, MID_SIDE] {
+        let expected = symphonia(bytes);
+        let (_, actual) = decode(bytes, 65_536).unwrap();
+        assert_eq!(actual.len(), expected.len());
+        for (i, (a, (e, clipped))) in actual.iter().zip(expected).enumerate() {
+            assert!(clipped || (a - e).abs() < 1e-5, "sample {i}: {a} and {e}");
+        }
+    }
+}

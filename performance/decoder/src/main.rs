@@ -4,7 +4,7 @@
 use std::io::Cursor;
 use std::time::Instant;
 
-use sonogram_core::decoder::Mp3Decoder;
+use spectrogram_core::decoder::Mp3Decoder;
 use symphonia::core::audio::{AudioBufferRef, Signal};
 use symphonia::core::codecs::{Decoder, DecoderOptions};
 use symphonia::core::errors::Error;

@@ -493,18 +493,18 @@ const MPEG_QUADS_BITS_A: [u8; 16] = [1, 4, 4, 5, 4, 6, 5, 6, 4, 5, 5, 6, 5, 6, 6
 const MPEG_QUADS_CODES_B: [u32; 16] = [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 const MPEG_QUADS_BITS_B: [u8; 16] = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4];
 
-pub(super) struct MpegTable {
-    pub codes: &'static [u32],
-    pub lens: &'static [u8],
-    pub wrap: u16,
+struct MpegTable {
+    codes: &'static [u32],
+    lens: &'static [u8],
+    wrap: u16,
 }
-pub(super) struct MpegQuadsTable {
-    pub codes: &'static [u32],
-    pub lens: &'static [u8],
-    pub wrap: u16,
+struct MpegQuadsTable {
+    codes: &'static [u32],
+    lens: &'static [u8],
+    wrap: u16,
 }
 
-pub(super) const MPEG_TABLES: [MpegTable; 18] = [
+const MPEG_TABLES: [MpegTable; 18] = [
     // Table 0
     MpegTable { codes: &MPEG_CODES_0, lens: &MPEG_BITS_0, wrap: 0x0 },
     // Table 1
@@ -543,7 +543,7 @@ pub(super) const MPEG_TABLES: [MpegTable; 18] = [
     MpegTable { codes: &MPEG_CODES_24, lens: &MPEG_BITS_24, wrap: 0x10 },
 ];
 
-pub(super) const MPEG_QUADS_TABLES: [MpegQuadsTable; 2] = [
+const MPEG_QUADS_TABLES: [MpegQuadsTable; 2] = [
     // Table A
     MpegQuadsTable { codes: &MPEG_QUADS_CODES_A, lens: &MPEG_QUADS_BITS_A, wrap: 0x10 },
     // Table B
@@ -555,7 +555,7 @@ pub const CODEBOOK_LINBITS: [u32; 32] = [
     13,
 ];
 
-pub(super) fn mpeg_gen_value(i: u16, wrap: u16) -> u16 {
+fn mpeg_gen_value(i: u16, wrap: u16) -> u16 {
     ((i / wrap) << 4) | (i % wrap)
 }
 

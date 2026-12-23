@@ -47,7 +47,7 @@ fn pow2_quarters(e: i32) -> f32 {
 lazy_static! {
     /// Lookup table for computing x(i) = s(i)^(4/3) where s(i) is a decoded Huffman sample. The
     /// value of s(i) is bound between 0..8207.
-    pub(super) static ref REQUANTIZE_POW43: [f32; 8207] = {
+    static ref REQUANTIZE_POW43: [f32; 8207] = {
         // It is wasteful to initialize to 0.. however, Symphonia policy is to limit unsafe code to
         // only symphonia-core.
         //

@@ -6,15 +6,14 @@ publish = false
 description = "Compares the app's MP3 decoder with unmodified Symphonia: output and time"
 
 [dependencies]
-sonogram-core = { path = "../../core", default-features = false }
+spectrogram-core = { path = "../../core", default-features = false }
 symphonia = { version = "0.5", default-features = false, features = ["mp3"] }
 
 [features]
-default = ["pow2", "huffman", "mono", "vector"]
-pow2 = ["sonogram-core/pow2"]
-huffman = ["sonogram-core/huffman"]
-mono = ["sonogram-core/mono"]
-vector = ["sonogram-core/vector"]
+default = ["pow2", "mono", "vector"]
+pow2 = ["spectrogram-core/pow2"]
+mono = ["spectrogram-core/mono"]
+vector = ["spectrogram-core/vector"]
 
 [profile.release]
 opt-level = 3

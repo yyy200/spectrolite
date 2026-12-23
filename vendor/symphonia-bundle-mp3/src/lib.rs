@@ -7,6 +7,8 @@
 
 #![warn(rust_2018_idioms)]
 #![forbid(unsafe_code)]
+// Some of the original code is unused, depending on the features.
+#![allow(dead_code)]
 // The following lints are allowed in all Symphonia crates. Please see clippy.toml for their
 // justification.
 #![allow(clippy::comparison_chain)]
