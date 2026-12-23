@@ -1,6 +1,6 @@
 // Runs one part of the suite: node performance/run/suite.mjs <test> [options]
 //
-//   speed | variety | memory | reopen | smoothness | native | backends
+//   speed | variety | memory | reopen | smoothness | native | js | backends
 //
 //   --browser chrome,safari   only these browsers
 //   --minutes 10              stop starting new runs after this long (default 10)
@@ -13,7 +13,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { BROWSERS, launch, versionOf } from './browsers.mjs';
-import { appVersion, locked, machine, state } from './conditions.mjs';
+import { appVersion, jsVersion, locked, machine, state } from './conditions.mjs';
 import { pathOf, sha256 } from './files.mjs';
 import { peakDuring, settled } from './memory.mjs';
 import { DIST_GPU, FILES, RESULTS, ROOT, TRIAL } from './paths.mjs';
@@ -150,6 +150,16 @@ const TESTS = {
         { motion: 'loading', scale: 'linear' },
       ]),
   },
+  js: {
+    runs: 5,
+    measure: measureLoad,
+    cases: (browsers) =>
+      cross(
+        browsers,
+        each('file', trial ? ['1min'] : ['10min', '60min']),
+        each('build', ['simd', 'scalar', 'js']),
+      ),
+  },
   backends: {
     runs: 10,
     browsers: ['chrome', 'safari'],
@@ -205,6 +215,7 @@ async function main() {
   if (locked()) throw new Error('unlock the Mac first');
   const app = appVersion(plan.dist);
   if (app.modified && !trial) throw new Error('commit or undo changes to the app before measuring');
+  const js = test === 'js' ? jsVersion() : undefined;
   const hashes = {};
   for (const { file } of cases) {
     if (!existsSync(pathOf(file))) throw new Error(`make the test files first: ${file} is missing`);
@@ -223,7 +234,7 @@ async function main() {
   // A run only counts towards this build, browser version and test file.
   const done = new Set(
     saved
-      .filter((run) => !run.error && run.app.build === app.build)
+      .filter((run) => !run.error && run.app.build === app.build && run.js === js)
       .filter((run) => run.fileHash === hashes[run.file] && run.version === versions[run.browser])
       .map(keyOf),
   );
@@ -235,10 +246,11 @@ async function main() {
   }
   console.log(`${test}: ${queue.length} runs to do`);
 
-  const shared = { machine: machine(), app, trial, headless };
+  const shared = { machine: machine(), app, js, trial, headless };
   // Keeps the Mac and its screen awake until this script ends.
   spawn('caffeinate', ['-dis', '-w', String(process.pid)], { stdio: 'ignore' }).unref();
   const server = await serve({ dist: plan.dist });
+  const jsServer = js && (await serve({ js: true }));
   let page;
   let stopping = false;
   process.on('SIGINT', () => {
@@ -261,8 +273,10 @@ async function main() {
     try {
       if (run.browser === 'native') Object.assign(record, { result: runNative(run) });
       else {
-        const query = BACKENDS[run.backend] ?? `?wasm=${run.build ?? 'simd'}`;
-        page = await launch(run.browser, server.url + query, { headless });
+        // The page doesn't know about the JavaScript version, and thinks that it runs the SIMD one.
+        const query = BACKENDS[run.backend] ?? `?wasm=${run.build === 'js' ? 'simd' : (run.build ?? 'simd')}`;
+        const { url } = run.build === 'js' ? jsServer : server;
+        page = await launch(run.browser, url + query, { headless });
         record.environment = await page.evaluate('__perf.environment()');
         // Let the browser finish its own start-up work.
         await sleep(2000);
@@ -302,6 +316,7 @@ async function main() {
     }
   }
   server.close();
+  jsServer?.close();
   console.log(left ? `${left} runs left. Run the same command to continue.` : 'All done.');
   process.exitCode = failures ? 1 : 0;
 }

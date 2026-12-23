@@ -30,6 +30,7 @@ const COLUMNS = {
   variety: load,
   backends: load,
   native: load,
+  js: load,
   memory: (runs) => ({
     'Browser before, MB': spread(runs.map((r) => r.result.baseline.total), 0),
     'Added at peak, MB': spread(runs.map((r) => added(r.result.loads[0].peak, r)), 0),
@@ -70,7 +71,7 @@ for (const name of files.sort()) {
   for (const run of runs) {
     if (run.error && test !== 'length') continue;
     // Different devices, builds, browser versions or test files are never mixed.
-    const key = [run.browser, run.version, run.file, run.build, run.backend, run.motion, run.scale, run.app.build, run.fileHash, run.machine.model];
+    const key = [run.browser, run.version, run.file, run.build, run.backend, run.motion, run.scale, run.app.build, run.js, run.fileHash, run.machine.model];
     const group = groups.get(key.join()) ?? [];
     groups.set(key.join(), [...group, run]);
   }

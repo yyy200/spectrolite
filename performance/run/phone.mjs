@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { appendFileSync, createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { parseArgs } from 'node:util';
-import { appVersion } from './conditions.mjs';
+import { appVersion, jsVersion } from './conditions.mjs';
 import { pathOf, sha256 } from './files.mjs';
 import { IPHONE, TRIAL } from './paths.mjs';
 import { readRuns } from './results.mjs';
@@ -62,9 +62,14 @@ function plan() {
     const speed = [...new Set([trial ? main : '10min', main])].flatMap((file) =>
       ['simd', 'scalar'].map((build) => ({ test: 'speed', file, build, parts: [{ round }] })),
     );
+    // Both Wasm builds run again next to the JavaScript one, so that all three meet the same conditions.
+    const js = [...new Set([trial ? main : '10min', main])].flatMap((file) =>
+      ['simd', 'scalar', 'js'].map((build) => ({ test: 'js', file, build, parts: [{ round }] })),
+    );
     jobs.push(
       ...shuffle([
         ...speed,
+        ...js,
         {
           test: 'smoothness', file: main, build: 'simd',
           parts: shuffle(MOTIONS.map((part) => ({ round, ...part }))),
@@ -84,7 +89,7 @@ function plan() {
 const partKey = ({ file, build }, { round, motion, scale }) =>
   JSON.stringify([round, file, build, motion, scale]);
 const nameOf = ({ test, file, build, parts }) =>
-  [test, file, test === 'speed' ? build : '', [...new Set(parts.map((p) => p.motion))].join(' '),
+  [test, file, test === 'speed' || test === 'js' ? build : '', [...new Set(parts.map((p) => p.motion))].join(' '),
     parts.length === 1 && test !== 'length' ? `round ${parts[0].round}` : ''].filter(Boolean).join(' ');
 
 /** Runs in sonogram's worker. Lets the longest files be read from the Mac piece by piece. */
@@ -145,6 +150,7 @@ async function readJson(request) {
 async function main() {
   const app = appVersion();
   if (app.modified && !trial) throw new Error('commit or undo changes to the app before measuring');
+  const js = jsVersion();
   let queue = plan();
   const names = [...new Set(queue.map(({ file }) => file))];
   const missing = names.filter((name) => !existsSync(pathOf(name)));
@@ -161,11 +167,12 @@ async function main() {
   if (!trial) {
     const saved = (test) =>
       (existsSync(outputOf(test)) ? readRuns(folder, test) : []).filter(
-        (run) => run.app.build === app.build && run.fileHash === hashes[run.file] && run.machine.model === model,
+        (run) => run.app.build === app.build && run.fileHash === hashes[run.file] && run.machine.model === model &&
+          (test !== 'js' || run.js === js),
       );
     const failed = saved('length').filter((run) => run.error);
     const done = new Map(
-      ['speed', 'smoothness', 'length'].map((test) => [
+      ['speed', 'js', 'smoothness', 'length'].map((test) => [
         test, new Set(saved(test).filter((run) => !run.error).map((run) => partKey(run, run))),
       ]),
     );
@@ -194,6 +201,7 @@ async function main() {
       // Safari's version follows iOS, whose own number in this text is frozen.
       version: environment?.userAgent.match(/Version\/([\d.]+)/)?.[1],
       at: new Date().toISOString(), environment, ...rest, machine: { model }, app, trial,
+      ...(job.test === 'js' ? { js } : {}),
     };
     appendFileSync(outputOf(job.test), `${JSON.stringify(record)}\n`);
   };
@@ -262,6 +270,7 @@ async function main() {
       else {
         const job = active;
         if (!Array.isArray(results) || results.length !== job.parts.length) throw new Error('bad result');
+        if (Boolean(job.swapped) !== (job.build === 'js')) throw new Error('the wrong version ran');
         results.forEach((result, i) => save(job, job.parts[i], { environment: job.environment, result }));
         console.log(`${progress().number} of ${total}: ${nameOf(job)}`);
         queue.shift();
@@ -272,6 +281,7 @@ async function main() {
   };
 
   async function handle(request, response, pathname) {
+    if (pathname === '/js/core.js' && queue.length) queue[0].swapped = true;
     if (pathname === '/') {
       response.writeHead(302, { location: '/sonogram/?wasm=simd' }).end();
       return true;
@@ -308,6 +318,8 @@ async function main() {
   const host = localAddress();
   const server = await serve({
     host, tls: certificate(host), port: Number(options.port), scripts: ['probe.js', 'phone.js'], worker: WORKER, handle,
+    // The page is reloaded for every job, so the first job in the queue is the one that it loads for.
+    js: () => queue[0]?.build === 'js',
   });
   function finish() {
     server.close();

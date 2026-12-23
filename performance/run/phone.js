@@ -111,7 +111,7 @@
 
   async function measure({ test, file: name, parts, motionMs }, file) {
     pick(file);
-    if (test === 'speed') return [await __perf.finished()];
+    if (test === 'speed' || test === 'js') return [await __perf.finished()];
     if (parts[0].motion === 'loading') {
       const { intervals, ...rest } = await __perf.panWhileLoading();
       return [{ idle: await __perf.idle(), intervals, ...rest }];

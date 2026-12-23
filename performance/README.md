@@ -1,6 +1,6 @@
 # Performance tests
 
-How fast sonogram is, how much memory it uses and how smoothly it moves, measured on 21 and 22 December 2026 in Chrome, Firefox and Safari on one Mac, and in Safari on two iPhones. The raw data and the scripts that produced it are in this folder.
+How fast sonogram is, how much memory it uses and how smoothly it moves, measured from 21 to 23 December 2026 in Chrome, Firefox and Safari on one Mac, and in Safari on two iPhones. The raw data and the scripts that produced it are in this folder.
 
 ## Results
 
@@ -27,6 +27,29 @@ Four hours was the longest file tried on the Mac.
 - Decoding takes slightly more time than the STFT in every browser.
 - The same Rust code without a browser takes 0.43 s for 10 minutes. Chrome takes 0.73 s, which includes moving the results to the page.
 - In Chrome, the format makes a small difference. Ten minutes take 0.67 to 0.76 s across the stereo files, and 0.55 s in mono.
+
+### WebAssembly or plain JavaScript
+
+Is WebAssembly worth it? To find out, the STFT and the zoom levels were also written in plain JavaScript, with the same steps as the Rust code, and put in the same app. The live site doesn't include that version.
+
+![STFT time in WebAssembly and in plain JavaScript](charts/js.svg)
+
+STFT times are in milliseconds for each minute of audio.
+
+| 60-minute file | Mac, Chrome | Mac, Firefox | Mac, Safari | iPhone 17 Pro Max | iPhone 15 Pro |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| STFT, Wasm with SIMD | 30.7 ms | 32.3 ms | 28.9 ms | 34.3 ms | 38.6 ms |
+| STFT, Wasm without SIMD (scalar) | 43.2 ms | 42.8 ms | 42.2 ms | 49.9 ms | 57.3 ms |
+| STFT, JavaScript | 57.7 ms | 52.8 ms | 40.5 ms | 52.1 ms | 60.8 ms |
+| Whole file, all Wasm with SIMD | 4.10 s | 4.54 s | 4.28 s | 5.15 s | 5.64 s |
+| Whole file, JavaScript STFT | 5.85 s | 5.86 s | 4.91 s | 6.24 s | 7.06 s |
+
+- **Wasm with SIMD is the fastest in every browser and on both phones.** On the Mac, the JavaScript STFT takes 1.9 times as long in Chrome, 1.6 times in Firefox and 1.4 times in Safari. It takes 1.5 times as long on the iPhone 17 Pro Max and 1.6 times on the iPhone 15 Pro.
+- **Much of the gain comes from SIMD.** Without it, Wasm is still well ahead in Chrome and Firefox. In Safari the two are close: JavaScript is about 4% faster on the Mac, and takes 4% to 6% longer than scalar Wasm on the phones.
+- **The whole file gains less than the STFT.** With the JavaScript STFT, a 60-minute file takes 21% longer on the iPhone 17 Pro Max and 25% longer on the iPhone 15 Pro.
+- **Only the STFT and zoom levels are compared.** Both versions decode the MP3 with the same Wasm decoder, so the whole-file times don't show how long an all-JavaScript app would take.
+- **The output is the same picture.** Over five files, about 1 value in 75,000 differs, and never by more than 1 step out of 255.
+- **The JavaScript was tuned, but it isn't the fastest possible.** In a quick test outside the browser, replacing the exact logarithm with a lookup table cut its STFT time by 30% to 40%. That wasn't used, because it changes the algorithm. The Rust code could use a table too, and that hasn't been tested.
 
 ### Memory
 
@@ -84,11 +107,13 @@ Frame times while moving around a 60-minute file. The table shows the share of f
 | Mac | Apple M5 Pro, 15 CPU cores, 24 GB, model Mac17,9 |
 | System | macOS 26.6.2, on mains power except where noted below, no thermal warnings |
 | Browsers | Chrome 159.0.8154.113, Firefox 162.0.1, Safari 26.6.2, in visible 1440 × 900 windows on the built-in display |
-| Phones | iPhone 17 Pro Max and iPhone 15 Pro, Safari 27.2, over Wi-Fi from the Mac |
+| Phones | iPhone 17 Pro Max and iPhone 15 Pro, Safari 27.2, over Wi-Fi from the Mac. A web page can't read their power state or temperature |
 | App | Production build of commit `565bf24` |
 | Files | Synthetic MP3s, 192 kbps, 44.1 kHz stereo, unless the name says otherwise |
 
-One of the 415 runs on the Mac, the first 4-hour one in Safari, began on battery power while the Mac was still in use. Its result was close to the other four, so it is kept.
+The JavaScript comparison has 90 more runs on the Mac, all with it idle and on mains power. It was stopped once and continued, and nine loads made while the Mac was in use were replaced. The two iPhones add 30 runs each, made on 23 December without errors. Their Wasm times there are within 4% of the speed test's, which ran on an earlier day.
+
+One of the other 415 runs on the Mac, the first 4-hour one in Safari, began on battery power while the Mac was still in use. Its result was close to the other four, so it is kept.
 
 Safari's memory tests were repeated the same evening. The first time, the script also counted WebKit processes that belonged to other apps. Those 20 runs were replaced, and [`run/memory.mjs`](run/memory.mjs) now counts only Safari's own.
 
@@ -126,7 +151,18 @@ The scripts test the production build in `web/dist` without changing it. A small
 | `node performance/run/suite.mjs smoothness` | Frame times while panning, zooming, playing and loading | All |
 | `node performance/run/suite.mjs variety` | Load speed for other bitrates, sample rates, mono, and any MP3s in `performance/files/real/` | Chrome |
 | `node performance/run/suite.mjs backends` | The same as `speed` for the wasm, wasm SIMD and WebGPU STFT. Needs `npm run build:gpu` first | Chrome, Safari |
+| `node performance/run/suite.mjs js` | Load speed with the JavaScript STFT, next to both Wasm builds, for 10 and 60 minutes | All |
 | `node performance/run/suite.mjs native` | The same Rust code without a browser | None |
+
+The JavaScript comparison needs its decoder built first. The second command checks that both versions give the same output:
+
+```bash
+bash performance/js/build.sh
+```
+
+```bash
+node performance/js/check.mjs
+```
 
 - Run one command at a time, and leave the Mac alone while it runs.
 - A command stops after about 10 minutes, or the number given with `--minutes`. Run it again to continue.
@@ -165,15 +201,17 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 `node performance/run/summary.mjs --iphone` prints the results as tables. The method below applies, with these differences:
 
 - **Same page process:** each job loads the page again, but Safari itself isn't restarted.
+- **JavaScript comparison:** it is part of the full run. A phone that has already done the other tests only does this one.
 - **Several motions per load:** panning and zooming share one load, and so do the five playback recordings.
 - **Memory:** a web page can't read it. Instead, 2, 3, 4 and 6-hour files are loaded in turn until one fails twice.
 - **Those long files are read from the Mac in 1 MB pieces.** Holding them in the page would use up the memory being tested. Their load times depend on the Wi-Fi, so they aren't reported.
 
 ## Method
 
-- **Repeats:** 10 runs for speed, variety, native and backends, 5 for memory and smoothness. Each round covers every case in a new random order.
+- **Repeats:** 10 runs for speed, variety, native and backends, 5 for memory, smoothness and the JavaScript comparison. Each round covers every case in a new random order.
 - **Repeated backend runs:** 35 loads that overlapped with someone using the Mac were replaced, whatever their times. So were 3 Safari loads that couldn't read the file, with wasm and WebGPU alike. That Safari had opened about 180 automated sessions and logged that it couldn't get access to more files. Restarting it fixed this.
 - **Fresh start:** each run opens a new browser. Chrome and Firefox get a new profile, and Safari uses its automation window.
+- **JavaScript comparison:** the test server swaps the app's Wasm module for [`js/core.js`](js/core.js), which has the same functions. The page, the worker and the MP3 decoder's Rust code stay the same. STFT time includes averaging the zoom levels, but not cutting them into tiles.
 - **First columns:** from picking the file to the start of the frame after the first columns were drawn.
 - **Memory:** macOS's physical footprint for all of the browser's processes, minus the same browser with sonogram open and no file. Readings take 0.1 to 0.25 s each, so a shorter spike can be missed.
 - **Smoothness:** the page sends itself scroll and zoom events at a fixed speed and records the time between animation frames. That covers sonogram's own work, but not trackpad or display delay.
