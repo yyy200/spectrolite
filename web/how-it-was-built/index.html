@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="The steps that made spectrolite faster, and what each one gained." />
+    <meta name="theme-color" content="#d5dde0" />
+    <link rel="icon" href="data:," />
+    <title>How spectrolite was built</title>
+    <link rel="stylesheet" href="./page.css" />
+  </head>
+  <body>
+    <header><a href="../">spectrolite</a></header>
+    <main>
+      <h1>How it was built</h1>
+      <p class="intro">
+        Spectrolite draws the spectrogram of an MP3 in your browser. It started with regular WebAssembly,
+        and each step after that made it faster. The default version now computes the spectrogram nearly three
+        times as fast.
+      </p>
+      <p class="caption">
+        The bars show the time to compute the spectrogram for one minute of audio. Shorter is faster, and all
+        bars share one scale.
+      </p>
+      <ol>
+        <li>
+          <h2>Regular wasm</h2>
+          <p>
+            The code that computes the spectrogram is written in Rust and compiled to WebAssembly (wasm), which
+            runs in the browser. This version works on one number at a time, and is the starting point for the
+            comparisons below. The app still uses it in browsers without SIMD.
+          </p>
+          <table>
+            <caption>Chrome</caption>
+            <tbody>
+              <tr>
+                <th scope="row">Regular wasm</th>
+                <td><span class="bar" style="width: 100.0%"></span></td>
+                <td>42.8 ms</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Safari</caption>
+            <tbody>
+              <tr>
+                <th scope="row">Regular wasm</th>
+                <td><span class="bar" style="width: 97.0%"></span></td>
+                <td>41.5 ms</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+        <li>
+          <h2>SIMD</h2>
+          <p>
+            SIMD instructions work on four numbers at once. The same Rust code is compiled a second time with SIMD
+            turned on, and the app picks that version wherever the browser supports it. Reading the MP3
+            gains too: it takes 31% less time in Chrome and 41% less in Safari.
+          </p>
+          <table>
+            <caption>Chrome</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">Regular wasm</th>
+                <td><span class="bar" style="width: 100.0%"></span></td>
+                <td>42.8 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">wasm SIMD</th>
+                <td><span class="bar" style="width: 71.3%"></span></td>
+                <td>30.5 ms</td>
+                <td><b>1.4× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Safari</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">Regular wasm</th>
+                <td><span class="bar" style="width: 97.0%"></span></td>
+                <td>41.5 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">wasm SIMD</th>
+                <td><span class="bar" style="width: 67.8%"></span></td>
+                <td>29.0 ms</td>
+                <td><b>1.4× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+        <li>
+          <h2>WebGPU <span class="beta">beta</span></h2>
+          <p>
+            The graphics chip can compute hundreds of columns of the picture together, so the spectrogram was written
+            a second time for WebGPU. It’s the fastest version, but it has only been measured on one Mac. It’s
+            therefore a switch in the app, and wasm stays the default.
+          </p>
+          <table>
+            <caption>Chrome</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">wasm SIMD</th>
+                <td><span class="bar" style="width: 71.3%"></span></td>
+                <td>30.5 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">WebGPU</th>
+                <td><span class="bar" style="width: 17.5%"></span></td>
+                <td>7.5 ms</td>
+                <td><b>4.1× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Safari</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">wasm SIMD</th>
+                <td><span class="bar" style="width: 67.8%"></span></td>
+                <td>29.0 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">WebGPU</th>
+                <td><span class="bar" style="width: 18.9%"></span></td>
+                <td>8.1 ms</td>
+                <td><b>3.6× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+        <li>
+          <h2>A lookup table</h2>
+          <p>
+            Loudness is shown in decibels, which takes a logarithm for every point of the picture: about 5.3 million
+            for each minute of audio. But the picture only has 256 levels, so the wasm version now looks the level
+            up in a small table made in advance. The picture is exactly the same.
+          </p>
+          <table>
+            <caption>Chrome</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">wasm SIMD</th>
+                <td><span class="bar" style="width: 71.3%"></span></td>
+                <td>30.5 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">With the table</th>
+                <td><span class="bar" style="width: 34.6%"></span></td>
+                <td>14.8 ms</td>
+                <td><b>2.1× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+          <table>
+            <caption>Safari</caption>
+            <tbody>
+              <tr class="before">
+                <th scope="row">wasm SIMD</th>
+                <td><span class="bar" style="width: 67.8%"></span></td>
+                <td>29.0 ms</td>
+                <td></td>
+              </tr>
+              <tr>
+                <th scope="row">With the table</th>
+                <td><span class="bar" style="width: 35.0%"></span></td>
+                <td>15.0 ms</td>
+                <td><b>1.9× as fast</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+      </ol>
+      <section>
+        <h2>Opening an hour of audio</h2>
+        <p>
+          The whole wait shrinks less than the bars above, because the app also has to read the MP3. That’s now
+          the largest part of it.
+        </p>
+        <table class="summary">
+          <thead>
+            <tr>
+              <th scope="col">Step</th>
+              <th scope="col">Chrome</th>
+              <th scope="col">Safari</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="number">1</span>Regular wasm</th>
+              <td>5.72 s</td>
+              <td>6.45 s</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="number">2</span>wasm SIMD</th>
+              <td>4.09 s</td>
+              <td>4.25 s</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="number">3</span>WebGPU <span class="beta">beta</span></th>
+              <td>2.72 s</td>
+              <td>2.95 s</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="number">4</span>wasm SIMD with the table</th>
+              <td>3.15 s</td>
+              <td>3.39 s</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <p class="caption">
+        Measured on an Apple M5 Pro Mac with an hour of test audio. The times with the table come from a later run
+        with the same file on the same Mac. Other devices will differ.
+        <a href="https://github.com/yyy200/spectrolite/blob/master/performance/README.md">All results</a>
+      </p>
+    </main>
+  </body>
+</html>

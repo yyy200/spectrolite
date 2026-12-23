@@ -63,6 +63,10 @@ export function addSpeedDialog(before: HTMLElement): void {
         will differ. <a href="https://github.com/yyy200/spectrolite/blob/master/performance/README.md"
           target="_blank" rel="noopener">All results</a>
       </p>
+      <p>
+        <a href="how-it-was-built/" target="_blank" rel="noopener">How it was built</a> shows what
+        each step gained.
+      </p>
       <form method="dialog"><button>Close</button></form>
     </dialog>`,
   );
