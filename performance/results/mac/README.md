@@ -4,6 +4,29 @@ Made by `node performance/run/summary.mjs`. Figures are medians, with the range 
 
 The first-columns time is blank where most runs have none: Safari often finishes a 1-minute file before it draws a frame.
 
+## backends
+
+| Browser | File | Backend | Decode, ms per minute | STFT, ms per minute | First columns, ms | Whole file, s | Runs | Mac in use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chrome 159 | 1min | wasm | 100.8 (100.5 to 101.1) | 57.3 (56.7 to 57.8) | 153 (151 to 154) | 0.18 (0.17 to 0.18) | 10 | 0 |
+| chrome 159 | 1min | wasm SIMD | 55.7 (55.1 to 56.1) | 45.3 (44.8 to 45.8) | 99 (97 to 101) | 0.12 (0.12 to 0.12) | 10 | 0 |
+| chrome 159 | 1min | WebGPU | 59.3 (59.0 to 60.2) | 11.1 (10.7 to 11.8) | 77 (77 to 79) | 0.09 (0.09 to 0.10) | 10 | 0 |
+| safari 26 | 1min | wasm | 122.5 (122.0 to 123.0) | 50.0 (50.0 to 50.0) |  | 0.20 (0.20 to 0.20) | 10 | 0 |
+| safari 26 | 1min | wasm SIMD | 85.0 (85.0 to 85.0) | 36.0 (35.2 to 36.0) |  | 0.15 (0.15 to 0.15) | 10 | 0 |
+| safari 26 | 1min | WebGPU | 82.5 (82.0 to 83.0) | 11.5 (11.0 to 12.0) |  | 0.13 (0.13 to 0.13) | 10 | 0 |
+| chrome 159 | 10min | wasm | 52.7 (52.6 to 52.8) | 44.0 (43.9 to 44.1) | 152 (150 to 154) | 1.02 (1.02 to 1.03) | 10 | 0 |
+| chrome 159 | 10min | wasm SIMD | 35.5 (35.2 to 35.6) | 31.7 (31.6 to 31.8) | 100 (100 to 102) | 0.73 (0.73 to 0.73) | 10 | 0 |
+| chrome 159 | 10min | WebGPU | 36.2 (36.1 to 36.3) | 7.4 (7.2 to 7.7) | 79 (77 to 82) | 0.50 (0.50 to 0.50) | 10 | 0 |
+| safari 26 | 10min | wasm | 64.5 (64.3 to 64.6) | 42.3 (41.8 to 42.4) | 215 (213 to 216) | 1.15 (1.15 to 1.16) | 10 | 0 |
+| safari 26 | 10min | wasm SIMD | 40.7 (40.5 to 40.8) | 29.4 (29.3 to 29.6) | 166 (165 to 166) | 0.79 (0.78 to 0.79) | 10 | 0 |
+| safari 26 | 10min | WebGPU | 43.6 (43.5 to 43.7) | 8.4 (8.3 to 8.5) | 150 (148 to 151) | 0.61 (0.59 to 0.62) | 10 | 0 |
+| chrome 159 | 60min | wasm | 48.1 (47.9 to 48.2) | 42.8 (42.6 to 42.8) | 152 (150 to 154) | 5.72 (5.71 to 5.74) | 10 | 0 |
+| chrome 159 | 60min | wasm SIMD | 33.0 (32.8 to 33.1) | 30.5 (30.3 to 30.6) | 100 (99 to 102) | 4.09 (4.06 to 4.09) | 10 | 0 |
+| chrome 159 | 60min | WebGPU | 33.3 (33.1 to 33.5) | 7.5 (7.4 to 7.5) | 78 (76 to 80) | 2.72 (2.70 to 2.73) | 10 | 0 |
+| safari 26 | 60min | wasm | 59.0 (58.7 to 59.2) | 41.5 (41.2 to 41.5) | 215 (214 to 216) | 6.45 (6.43 to 6.47) | 10 | 0 |
+| safari 26 | 60min | wasm SIMD | 34.8 (34.6 to 34.9) | 29.0 (28.8 to 29.1) | 165 (164 to 166) | 4.25 (4.25 to 4.29) | 10 | 0 |
+| safari 26 | 60min | WebGPU | 35.5 (35.3 to 35.6) | 8.1 (8.1 to 8.1) | 150 (147 to 150) | 2.95 (2.94 to 2.98) | 10 | 0 |
+
 ## memory
 
 | Browser | File | Browser before, MB | Added at peak, MB | Added when settled, MB | Runs | Mac in use |

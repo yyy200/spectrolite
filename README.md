@@ -90,6 +90,21 @@ A second STFT runs on the GPU. The switch in the header picks between it and was
 - **If the GPU device is lost,** wasm does the rest of the file, starting after the last finished column.
 - **Accuracy:** on a sine, a chirp and an MP3, no value differs from wasm by more than 1 of 255 steps, or 0.35 dB. `npm run test:browser` checks this in the installed Chrome, and skips if it has no WebGPU.
 
+Time to compute the STFT, in milliseconds per minute of audio, and to finish the whole file. Lower is better.
+
+| Browser | File | STFT, wasm | STFT, wasm SIMD | STFT, WebGPU | Whole file, wasm SIMD | Whole file, WebGPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Chrome 159 | 1 min | 57.3 | 45.3 | **11.1** | 0.12 s | **0.09 s** |
+| Chrome 159 | 10 min | 44.0 | 31.7 | **7.4** | 0.73 s | **0.50 s** |
+| Chrome 159 | 60 min | 42.8 | 30.5 | **7.5** | 4.09 s | **2.72 s** |
+| Safari 26.6 | 1 min | 50.0 | 36.0 | **11.5** | 0.15 s | **0.13 s** |
+| Safari 26.6 | 10 min | 42.3 | 29.4 | **8.4** | 0.79 s | **0.61 s** |
+| Safari 26.6 | 60 min | 41.5 | 29.0 | **8.1** | 4.25 s | **2.95 s** |
+
+- **WebGPU is faster than wasm SIMD in every case:** the STFT takes 68% to 77% less time.
+- **Whole files gain less,** 14% to 33%, because MP3 decoding stays in wasm. With WebGPU it is most of the remaining time.
+- **Conditions:** 23 December 2026, on the same Mac and synthetic audio as below. Medians of 10 loads each, in random order, with a new page for every load. Phones and other GPUs have not been measured. The [full results](performance/results/mac/README.md#backends) have the spread.
+
 ## Performance
 
 Measured on 21 and 22 December 2026 with a 60-minute MP3. Each time and memory figure is the median of 5 to 10 runs, and the frame rate pools 5 runs.

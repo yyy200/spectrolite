@@ -171,7 +171,8 @@ The Mac serves a test page over Wi-Fi, and the page works through the jobs by it
 
 ## Method
 
-- **Repeats:** 10 runs for speed, variety and native, 5 for memory and smoothness. Each round covers every case in a new random order.
+- **Repeats:** 10 runs for speed, variety, native and backends, 5 for memory and smoothness. Each round covers every case in a new random order.
+- **Repeated backend runs:** 35 loads that overlapped with someone using the Mac were replaced, whatever their times. So were 3 Safari loads that couldn't read the file, with wasm and WebGPU alike. That Safari had opened about 180 automated sessions and logged that it couldn't get access to more files. Restarting it fixed this.
 - **Fresh start:** each run opens a new browser. Chrome and Firefox get a new profile, and Safari uses its automation window.
 - **First columns:** from picking the file to the start of the frame after the first columns were drawn.
 - **Memory:** macOS's physical footprint for all of the browser's processes, minus the same browser with sonogram open and no file. Readings take 0.1 to 0.25 s each, so a shorter spike can be missed.
