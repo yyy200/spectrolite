@@ -245,6 +245,15 @@ header:has(#file:focus-visible) .button {
     order: 1;
   }
 
+  /* Keeps the switch and Export PNG together on the last line. */
+  #name {
+    flex-basis: 100%;
+  }
+
+  #name:empty {
+    display: none;
+  }
+
   /* The bars get a line of their own. */
   #speed table,
   #speed tbody,
