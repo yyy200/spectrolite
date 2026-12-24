@@ -11,17 +11,35 @@
   <body>
     <header>
       <h1>spectrolite</h1>
+      <p id="byline">by <a href="https://yelmays.me/" target="_blank" rel="noopener">Youssef El Mays</a></p>
       <label class="button" for="file">Open MP3</label>
       <input id="file" type="file" accept=".mp3,audio/mpeg" />
       <p id="name"></p>
       <button id="export" type="button" disabled>Export PNG</button>
+      <nav>
+        <a class="button built" href="how-it-was-built/" target="_blank" rel="noopener">How it was built</a>
+        <a href="https://github.com/yyy200/spectrolite" target="_blank" rel="noopener">GitHub</a>
+      </nav>
     </header>
     <main>
       <div id="hz-axis" class="axis" aria-hidden="true"></div>
       <div id="plot" tabindex="0" role="application" aria-label="Spectrogram">
         <canvas id="canvas"></canvas>
         <div id="cursor" hidden></div>
-        <p id="message" role="status">Drop an MP3 here. It stays on your computer.</p>
+        <p id="message" role="status"></p>
+      </div>
+      <!-- Covers the plot until a file is opened. -->
+      <div id="welcome">
+        <p class="drop">Drop an MP3 here. It stays on your computer.</p>
+        <p id="sample" hidden><button type="button">Try a sample song</button></p>
+        <a class="story" href="how-it-was-built/" target="_blank" rel="noopener">
+          <strong>How it was built</strong>
+          <span>
+            Rust, WebAssembly, SIMD and WebGPU: the five steps that cut opening an hour of audio in Chrome
+            from 5.7 s to 2.1 s, or 1.6 s on the graphics chip.
+          </span>
+          <span class="more">See what each step gained</span>
+        </a>
       </div>
       <div id="time-axis" class="axis" aria-hidden="true"></div>
     </main>

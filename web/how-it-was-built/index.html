@@ -10,7 +10,11 @@
     <link rel="stylesheet" href="./page.css" />
   </head>
   <body>
-    <header><a href="../">spectrolite</a></header>
+    <header>
+      <a class="home" href="../">spectrolite</a>
+      <span>by <a href="https://yelmays.me/">Youssef El Mays</a></span>
+      <a href="https://github.com/yyy200/spectrolite">GitHub</a>
+    </header>
     <main>
       <h1>How it was built</h1>
       <p class="intro">
@@ -272,7 +276,10 @@
       </section>
       <p class="caption">
         Measured on an Apple M5 Pro Mac with an hour of test audio. The times for steps 4 and 5 come from later runs
-        with the same file on the same Mac. Other devices will differ.
+        with the same file on the same Mac. The “How fast?” box in the app shows today’s
+        regular wasm, which also has the lookup table and is faster than in step 1: 26.9 ms in Chrome and 27.6 ms in
+        Safari.
+        Other devices will differ.
         <a href="https://github.com/yyy200/spectrolite/blob/master/performance/README.md">All results</a>
       </p>
     </main>

@@ -19,6 +19,7 @@ const plot = byId('plot');
 const canvas = byId<HTMLCanvasElement>('canvas');
 const cursor = byId('cursor');
 const message = byId('message');
+const welcome = byId('welcome');
 const fileInput = byId<HTMLInputElement>('file');
 const playButton = byId<HTMLButtonElement>('play');
 const fitButton = byId<HTMLButtonElement>('fit');
@@ -207,6 +208,7 @@ function setLength(samples: number): void {
 
 function open(next: File): void {
   file = next;
+  welcome.hidden = true;
   track = undefined;
   lengthKnown = false;
   renderer?.reset();
@@ -235,6 +237,29 @@ fileInput.addEventListener('change', () => {
   // Lets the same file be picked again.
   fileInput.value = '';
 });
+
+// A sample is only offered if the build names one. See .env.example.
+const sampleName = import.meta.env.VITE_SAMPLE;
+if (sampleName) {
+  const sample = byId('sample');
+  const button = sample.querySelector('button')!;
+  sample.hidden = false;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    setText(button, 'Fetching the sample…');
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}sample.mp3`);
+      if (!response.ok) throw new Error(`status ${response.status}`);
+      const song = new File([await response.blob()], sampleName, { type: 'audio/mpeg' });
+      // Another file may have been opened in the meantime.
+      if (!file) open(song);
+    } catch (error) {
+      console.warn('the sample did not load', error);
+      button.disabled = false;
+      setText(button, "Couldn't fetch the sample. Try again");
+    }
+  });
+}
 
 addEventListener('dragover', (event) => {
   event.preventDefault();
@@ -324,6 +349,7 @@ function startRenderer(): void {
     renderer = new Renderer(canvas);
   } catch (error) {
     renderer = undefined;
+    welcome.hidden = true;
     showMessage(error instanceof Error ? error.message : String(error));
     fileInput.disabled = true;
   }

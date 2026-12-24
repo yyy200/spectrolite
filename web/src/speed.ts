@@ -38,7 +38,8 @@ export function addSpeedDialog(before: HTMLElement): void {
       </p>
       <p class="caption">
         Time to compute one minute of audio, and the speed compared with JavaScript. Shorter bars are
-        faster.
+        faster. The wasm here has every later improvement, so without SIMD it is faster than the first version
+        in <a href="how-it-was-built/" target="_blank" rel="noopener">How it was built</a>.
       </p>
       ${RESULTS.map(
         ({ browser, javascript, scalar, simd, webgpu }) => `<table>

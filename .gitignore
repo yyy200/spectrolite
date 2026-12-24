@@ -16,3 +16,5 @@ node_modules/
 /vendor/*/Cargo.lock
 /performance/decoder/target/
 /performance/decoder/wasm/
+/*.mp3
+/web/public/sample.mp3

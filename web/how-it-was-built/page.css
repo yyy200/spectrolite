@@ -11,12 +11,19 @@ a {
 }
 
 header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
   padding: 10px 16px;
+}
+
+.home {
   font-size: 21px;
   letter-spacing: -0.02em;
 }
 
-header a:not(:hover) {
+.home:not(:hover) {
   text-decoration: none;
 }
 

@@ -84,7 +84,7 @@ Both folders are static sites that must be served under `/spectrolite/`. `npm ru
 
 A second STFT runs on the GPU. The switch in the header picks between it and wasm, and always starts on wasm. Switching computes the open file again and keeps the zoom and playback position.
 
-- **Beta:** WebGPU is marked as beta, because it has only been measured on one Mac. "How fast?" in the header shows the measured gains. The figures are in [`web/src/speed.ts`](web/src/speed.ts) and the ["How it was built"](web/how-it-was-built/index.html) page, and need updating by hand after new measurements.
+- **Beta:** WebGPU is marked as beta, because it has only been measured on one Mac. "How fast?" in the header shows the measured gains. The figures are in [`web/src/speed.ts`](web/src/speed.ts) and the ["How it was built"](web/how-it-was-built/index.html) page, with three of them repeated on the [start screen](web/index.html), and need updating by hand after new measurements.
 - **What ran:** the label next to the switch shows it. If WebGPU fails, wasm takes over and the label says so. The switch is disabled in browsers without WebGPU.
 - **Loading:** the WebGPU code is a separate file that is only downloaded when the switch is first turned on. `?backend=webgpu` in the address starts with it on.
 - **Building without it:** the published site is `npm run build:gpu`. `npm run build` leaves out the switch and all WebGPU code, which CI checks on every push and pull request. For `npm run dev`, set `VITE_ENABLE_WEBGPU=true` in `web/.env.local`. See [`web/.env.example`](web/.env.example).

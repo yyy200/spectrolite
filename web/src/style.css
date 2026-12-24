@@ -25,6 +25,22 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+#byline {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+header a:not(.button) {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 button,
 .button {
   padding: 5px 12px;
@@ -34,6 +50,17 @@ button,
   color: var(--ink);
   background: var(--paper-raised);
   cursor: pointer;
+}
+
+.built {
+  text-decoration: none;
+  color: var(--paper-raised);
+  background: var(--ink);
+}
+
+.built:hover {
+  color: var(--ink);
+  background: var(--paper-raised);
 }
 
 button:disabled {
@@ -211,11 +238,6 @@ header:has(#file:focus-visible) .button {
 }
 
 @media (max-width: 520px) {
-  /* Moves the speed button up to the first line, where it fits. */
-  #speed-open {
-    margin-left: auto;
-  }
-
   #name,
   #backend,
   #backend-switch,
@@ -252,6 +274,7 @@ main {
 
 #plot {
   position: relative;
+  grid-area: 1 / 2;
   overflow: hidden;
   background: #000;
   cursor: grab;
@@ -300,6 +323,62 @@ main {
   color: #fff;
   text-align: center;
   pointer-events: none;
+}
+
+/* Shares the plot's grid cell. Dropping works here too, because the whole window accepts files. */
+#welcome {
+  z-index: 1;
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 20px;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+  color: #fff;
+  text-align: center;
+}
+
+#welcome p {
+  margin: 0;
+}
+
+#welcome .drop {
+  font-size: 21px;
+}
+
+.story {
+  display: grid;
+  gap: 6px;
+  max-width: 460px;
+  margin-top: 20px;
+  padding: 18px 22px;
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--paper-raised);
+  text-align: left;
+  text-decoration: none;
+}
+
+.story strong {
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.story .more {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.story:hover {
+  background: #fff;
+}
+
+#welcome :focus-visible {
+  outline-color: #fff;
 }
 
 .axis {
